@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valery's American Boutique — Punto de Venta</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #1e1b4b; --accent: #7c4fd4; --accent-light: #f3eeff; --bg: #f8fafc; --white: #ffffff; --text-main: #0f172a; --text-muted: #64748b; --border: #e2e8f0; --sidebar-w: 240px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Plus Jakarta Sans", sans-serif; }
+        body { background: var(--bg); color: var(--text-main); display: flex; min-height: 100vh; }
+        .sidebar { width: var(--sidebar-w); background: var(--white); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 50; }
+        .brand { padding: 25px 20px; font-size: 18px; font-weight: 700; color: var(--primary); border-bottom: 1px solid var(--border); }
+        .menu { padding: 20px 10px; display: flex; flex-direction: column; gap: 5px; flex-grow: 1; overflow-y: auto; }
+        .menu-item { padding: 12px 16px; text-decoration: none; color: var(--text-muted); border-radius: 8px; font-size: 14px; font-weight: 500; transition: 0.2s; }
+        .menu-item:hover, .menu-item.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+        .logout { margin-top: auto; color: #ef4444; border-top: 1px solid var(--border); padding: 15px; text-align: center; text-decoration: none; font-size: 14px; font-weight: 600; }
+        .main-content { margin-left: var(--sidebar-w); flex-grow: 1; padding: 40px; max-width: 1200px; }
+        h1 { font-size: 28px; color: var(--primary); margin-bottom: 5px; }
+        .subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 30px; }
+        .card { background: var(--white); padding: 25px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; padding: 12px; border-bottom: 2px solid var(--border); color: var(--text-muted); font-size: 13px; font-weight: 600; }
+        td { padding: 14px 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+        .btn { background: var(--accent); color: var(--white); padding: 10px 18px; border-radius: 8px; border: none; font-weight: 600; font-size: 14px; cursor: pointer; transition: 0.2s; display: inline-block; }
+        .btn:hover { opacity: 0.9; }
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+        .input-group input, .input-group select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); outline: none; font-size: 14px; }
+        .alert { padding: 12px; border-radius: 8px; margin-bottom: 20px; display: none; font-size: 14px; font-weight: 500; }
+
+        /* ── MODAL ── */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-overlay.open { display: flex; }
+        .modal { background: var(--white); border-radius: 16px; padding: 32px; width: 420px; max-width: 95vw; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+        .modal h2 { font-size: 20px; color: var(--primary); margin-bottom: 6px; }
+        .modal .modal-sub { color: var(--text-muted); font-size: 13px; margin-bottom: 20px; }
+        .modal .modal-icon { font-size: 40px; text-align: center; margin-bottom: 12px; }
+        .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+        .btn-secondary { background: #f1f5f9; color: var(--text-main); padding: 10px 18px; border-radius: 8px; border: none; font-weight: 600; font-size: 14px; cursor: pointer; }
+
+        /* ── TICKET IMPRIMIBLE ── */
+        #ticketPrint { display: none; }
+        @media print {
+            body > *:not(#ticketPrint) { display: none !important; }
+            #ticketPrint { display: block !important; font-family: monospace; font-size: 13px; max-width: 300px; margin: 0 auto; padding: 10px; }
+            #ticketPrint h2 { text-align: center; font-size: 16px; margin-bottom: 4px; }
+            #ticketPrint .t-sep { border-top: 1px dashed #000; margin: 6px 0; }
+            #ticketPrint .t-row { display: flex; justify-content: space-between; }
+            #ticketPrint .t-total { font-weight: bold; font-size: 15px; }
+            #ticketPrint .t-center { text-align: center; }
+        }
+
+        /* ════ SIDEBAR RESPONSIVE + TOGGLE ════ */
+        .sidebar { transition: transform .28s cubic-bezier(.4,0,.2,1); }
+        .sidebar-header { display: flex; align-items: center; justify-content: space-between; }
+        .sidebar-header .brand { border-bottom: none; flex: 1; }
+        #menuToggle {
+            background: none; border: none; cursor: pointer;
+            width: 38px; height: 38px; margin-right: 12px;
+            border-radius: 8px; display: flex; align-items: center;
+            justify-content: center; flex-shrink: 0; transition: background .15s;
+            padding: 0;
+        }
+        #menuToggle:hover { background: var(--accent-light); }
+        #menuToggle span {
+            display: block; width: 18px; height: 2px; border-radius: 2px;
+            background: var(--primary); position: relative; transition: .25s;
+        }
+        #menuToggle span::before, #menuToggle span::after {
+            content: ''; position: absolute; left: 0; width: 18px; height: 2px;
+            border-radius: 2px; background: var(--primary); transition: .25s;
+        }
+        #menuToggle span::before { top: -6px; }
+        #menuToggle span::after  { top: 6px; }
+
+        /* Floating opener (visible only when sidebar hidden) */
+        #menuOpen {
+            position: fixed; top: 16px; left: 16px; z-index: 60;
+            width: 44px; height: 44px; border-radius: 10px;
+            background: var(--accent); color: #fff; border: none; cursor: pointer;
+            display: none; align-items: center; justify-content: center;
+            box-shadow: 0 4px 14px rgba(124,79,212,.4); transition: transform .15s, background .15s;
+        }
+        #menuOpen:hover { background: var(--primary); transform: scale(1.05); }
+        #menuOpen span, #menuOpen span::before, #menuOpen span::after {
+            content: ''; display: block; position: absolute; width: 20px; height: 2px;
+            border-radius: 2px; background: #fff;
+        }
+        #menuOpen span::before { content:''; top: -6px; }
+        #menuOpen span::after  { content:''; top: 6px; }
+        #menuOpen span { position: relative; }
+
+        /* Overlay para móvil */
+        #sidebarOverlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(15,23,42,.45); z-index: 40;
+        }
+
+        /* DESKTOP: sidebar oculto desliza fuera, contenido se expande */
+        body.nav-hidden .sidebar { transform: translateX(-100%); }
+        body.nav-hidden .main-content { margin-left: auto; margin-right: auto; }
+        body.nav-hidden #menuOpen { display: flex; }
+        .main-content { transition: margin-left .28s cubic-bezier(.4,0,.2,1); }
+
+        /* ════ RESPONSIVE — TABLET Y TELÉFONO ════ */
+        @media (max-width: 900px) {
+            .sidebar { transform: translateX(-100%); box-shadow: 4px 0 24px rgba(0,0,0,.12); }
+            .main-content { margin-left: 0 !important; padding: 70px 18px 30px; max-width: 100%; }
+            #menuOpen { display: flex; }
+            body.nav-open .sidebar { transform: translateX(0); }
+            body.nav-open #sidebarOverlay { display: block; }
+            body.nav-open #menuOpen { display: none; }
+
+            /* Tablas con scroll horizontal en pantallas chicas */
+            .card { padding: 16px !important; overflow-x: auto; }
+            table { min-width: 560px; }
+            h1 { font-size: 22px !important; }
+
+            /* Grids colapsan a 1-2 columnas */
+            .grid-4 { grid-template-columns: repeat(2, 1fr) !important; }
+            .grid-3 { grid-template-columns: 1fr !important; }
+            .grid-2 { grid-template-columns: 1fr !important; }
+        }
+        @media (max-width: 560px) {
+            .grid-4 { grid-template-columns: 1fr !important; }
+            .main-content { padding: 66px 12px 24px; }
+            .filters { flex-direction: column; align-items: stretch; }
+            .filters .input-group { min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <button id="menuToggle" onclick="toggleNav()" aria-label="Ocultar menú"><span></span></button>
+            <div class="brand">Valery's Boutique</div>
+        </div>
+        <nav class="menu">
+            <a href="Dashboard.html" class="menu-item">📊 Dashboard</a>
+            <a href="Ventas.html" class="menu-item active">💰 Punto de Venta</a>
+            <a href="Historial_Ventas.html" class="menu-item">📜 Historial Ventas</a>
+            <a href="Inventario.html" class="menu-item">👕 Inventario</a>
+            <a href="Perfil_Empleado.html" class="menu-item">👤 Mi Perfil</a>
+            <a href="Login.html" class="logout" onclick="localStorage.clear()">🚪 Cerrar Sesión</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <h1>Punto de Venta</h1>
+        <div class="subtitle">Gestión e Integración de Reglas de Negocio</div>
+        <div class="alert" id="globalAlert"></div>
+
+        <div class="grid-2">
+            <div class="card">
+                <h3>Añadir Prenda a Transacción</h3>
+                <div class="input-group" style="margin-top:15px;">
+                    <label>CATÁLOGO CON STOCK DISPONIBLE</label>
+                    <select id="prodSelect" onchange="onProductoChange()"></select>
+                </div>
+                <div id="tallaSection" style="display:none;" class="input-group">
+                    <label>TALLA DISPONIBLE</label>
+                    <select id="tallaSelect" onchange="onTallaChange()">
+                        <option value="">-- Seleccione talla --</option>
+                    </select>
+                    <small id="tallaStockInfo" style="color:#64748b;margin-top:4px;display:block;"></small>
+                </div>
+                <div class="grid-2">
+                    <div class="input-group"><label>CANTIDAD</label><input type="number" id="cantProd" value="1" min="1"></div>
+                    <div style="padding-top:22px;"><button class="btn" style="width:100%;" onclick="addItem()">Insertar Prenda</button></div>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Método de Cobro (RD-03)</h3>
+                <div class="input-group" style="margin-top:15px;">
+                    <label>FOLIO ÚNICO GENERADO</label>
+                    <input type="text" id="folioVenta" readonly style="background:#f1f5f9;font-weight:bold;">
+                </div>
+                <div class="input-group">
+                    <label>MEDIO DE PAGO VÁLIDO</label>
+                    <select id="formaPago" onchange="onPagoChange()">
+                        <option value="Efectivo">💵 Efectivo</option>
+                        <option value="Tarjeta">💳 Tarjeta de Crédito/Débito</option>
+                        <option value="Transferencia">🏦 Transferencia Electrónica</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Líneas de Venta</h3>
+            <table>
+                <thead><tr><th>SKU</th><th>PRENDA</th><th>PIEZAS</th><th>PRECIO UNIT.</th><th>SUBTOTAL</th><th>ACCIÓN</th></tr></thead>
+                <tbody id="ticketBody"></tbody>
+            </table>
+            <div style="text-align:right;margin-top:20px;font-size:22px;font-weight:bold;">
+                TOTAL COBRO: <span id="granTotal" style="color:var(--accent);">$0.00</span>
+            </div>
+            <div style="text-align:right;margin-top:15px;">
+                <button class="btn" style="background:#10b981;padding:12px 25px;" onclick="iniciarPago()">
+                    Confirmar e Imprimir Ticket
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ── MODAL TARJETA ── -->
+    <div class="modal-overlay" id="modalTarjeta">
+        <div class="modal">
+            <div class="modal-icon">💳</div>
+            <h2>Pago con Tarjeta</h2>
+            <p class="modal-sub">Solicite al cliente acercar o insertar su tarjeta en el terminal.</p>
+            <div class="input-group">
+                <label>NOMBRE EN LA TARJETA</label>
+                <input type="text" id="tarjetaNombre" placeholder="Ej: JUAN PEREZ GARCIA" style="text-transform:uppercase;">
+            </div>
+            <div class="input-group">
+                <label>ÚLTIMOS 4 DÍGITOS (referencia)</label>
+                <input type="text" id="tarjetaDigitos" placeholder="**** **** **** 1234" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'')">
+            </div>
+            <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:12px;font-size:13px;color:#166534;margin-top:8px;">
+                🔒 <strong>Terminal listo.</strong> Indique al cliente que inserte, deslice o acerque su tarjeta al lector.
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="cerrarModal('modalTarjeta')">Cancelar</button>
+                <button class="btn" onclick="confirmarPagoTarjeta()">Confirmar Cobro</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── MODAL TRANSFERENCIA ── -->
+    <div class="modal-overlay" id="modalTransferencia">
+        <div class="modal">
+            <div class="modal-icon">🏦</div>
+            <h2>Datos para Transferencia</h2>
+            <p class="modal-sub">Comparta estos datos con el cliente para que realice el pago.</p>
+            <div style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;">
+                <div style="margin-bottom:10px;">
+                    <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:3px;">BANCO</div>
+                    <div style="font-size:15px;font-weight:600;">BBVA Bancomer</div>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:3px;">CLABE INTERBANCARIA</div>
+                    <div style="font-size:16px;font-weight:700;color:var(--accent);letter-spacing:2px;">0121 8000 1234 5678 90</div>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:3px;">BENEFICIARIO</div>
+                    <div style="font-size:15px;font-weight:600;">Valery's American Boutique S.A.</div>
+                </div>
+                <div>
+                    <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:3px;">CONCEPTO (usar este folio)</div>
+                    <div style="font-size:15px;font-weight:700;color:#0ea5e9;" id="transferFolio">—</div>
+                </div>
+            </div>
+            <div style="background:#fefce8;border:1px solid #fde68a;border-radius:8px;padding:10px;font-size:13px;color:#92400e;">
+                ⏳ Una vez confirmada la transferencia por el cliente, presione <strong>Confirmar Cobro</strong>.
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="cerrarModal('modalTransferencia')">Cancelar</button>
+                <button class="btn" onclick="confirmarPagoTransferencia()">Confirmar Cobro</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── TICKET PARA IMPRIMIR ── -->
+    <div id="ticketPrint"></div>
+
+    <script src="auth.js"></script>
+    <script>
+        const _u = getUsuario();
+        const usuarioID = _u.id;
+        if (!requireLogin()) {}
+        if (!requireRolPage(1,2,5,6)) {}
+
+        let ticketItems = [], productosCat = [];
+
+        function showAlert(msg, isError = false) {
+            const box = document.getElementById("globalAlert");
+            box.style.display = "block";
+            box.style.background = isError ? "#fee2e2" : "#dcfce7";
+            box.style.color = isError ? "#991b1b" : "#166534";
+            box.innerText = msg;
+            setTimeout(() => box.style.display = "none", 6000);
+        }
+
+        // Cache de tallas por producto: { id_producto: [{id_talla, talla, stock_talla}] }
+        let tallasPorProducto = {};
+
+        window.onload = async () => {
+            document.getElementById("folioVenta").value = "VAB-" + Math.floor(Math.random() * 90000 + 10000);
+            try {
+                const res = await apiFetch("/api/productos");
+                productosCat = await res.json();
+                const sel = document.getElementById("prodSelect");
+                sel.innerHTML = "<option value=''>-- Seleccione prenda --</option>";
+                // FIX catálogo: mostrar solo productos con estado Activo y stock > 0
+                productosCat.forEach(p => {
+                    if (p.stock_actual > 0 && p.estado_producto !== 'Inactivo') {
+                        sel.innerHTML += `<option value='${p.id_producto}'>${p.sku} - ${p.nombre_producto} [${p.talla}] ${p.color} (Stock: ${p.stock_actual} | $${parseFloat(p.precio_venta).toFixed(2)})</option>`;
+                    }
+                });
+            } catch(e) { showAlert("Error al cargar catálogo", true); }
+        };
+
+        // Al cambiar producto, cargar tallas si tiene más de una
+        async function onProductoChange() {
+            const id = document.getElementById("prodSelect").value;
+            const tallaSection = document.getElementById("tallaSection");
+            const tallaSelect = document.getElementById("tallaSelect");
+            const tallaStockInfo = document.getElementById("tallaStockInfo");
+            tallaSection.style.display = "none";
+            tallaSelect.innerHTML = "<option value=''>-- Seleccione talla --</option>";
+            tallaStockInfo.textContent = "";
+            if (!id) return;
+            try {
+                // Cargar tallas desde API (con caché)
+                if (!tallasPorProducto[id]) {
+                    const res = await apiFetch(`/api/productos/${id}/tallas`);
+                    tallasPorProducto[id] = await res.json();
+                }
+                const tallas = tallasPorProducto[id];
+                if (tallas && tallas.length > 1) {
+                    // Más de una talla → mostrar combobox
+                    tallas.forEach(t => {
+                        if (t.stock_talla > 0) {
+                            tallaSelect.innerHTML += `<option value="${t.id_talla}" data-stock="${t.stock_talla}" data-talla="${t.talla}">${t.talla} — Stock: ${t.stock_talla}</option>`;
+                        }
+                    });
+                    tallaSection.style.display = "block";
+                    onTallaChange();
+                } else if (tallas && tallas.length === 1) {
+                    // Solo una talla registrada → autoseleccionar sin mostrar combobox
+                    tallaStockInfo.textContent = `Talla: ${tallas[0].talla} · Stock: ${tallas[0].stock_talla}`;
+                }
+            } catch(e) {
+                // Si el producto no tiene tallas en la tabla nueva, opera igual que antes
+            }
+        }
+
+        function onTallaChange() {
+            const tallaSelect = document.getElementById("tallaSelect");
+            const opt = tallaSelect.options[tallaSelect.selectedIndex];
+            const stock = opt?.dataset?.stock;
+            const tallaStockInfo = document.getElementById("tallaStockInfo");
+            if (stock) {
+                tallaStockInfo.textContent = `Stock disponible para esta talla: ${stock} uds.`;
+            } else {
+                tallaStockInfo.textContent = "";
+            }
+        }
+
+        function addItem() {
+            const id = document.getElementById("prodSelect").value;
+            const cant = parseInt(document.getElementById("cantProd").value);
+            if (!id) { showAlert("Seleccione una prenda del catálogo", true); return; }
+            if (isNaN(cant) || cant <= 0) { showAlert("La cantidad debe ser mayor a 0", true); return; }
+            const prod = productosCat.find(p => p.id_producto == id);
+            if (!prod) return;
+
+            // Verificar si tiene combobox de tallas activo
+            const tallaSection = document.getElementById("tallaSection");
+            const tallaSelect = document.getElementById("tallaSelect");
+            let tallaLabel = prod.talla;
+            let stockDisponible = prod.stock_actual;
+            let idTallaSeleccionada = null;
+
+            if (tallaSection.style.display !== "none") {
+                const opt = tallaSelect.options[tallaSelect.selectedIndex];
+                if (!opt || !opt.value) { showAlert("Seleccione una talla", true); return; }
+                tallaLabel = opt.dataset.talla;
+                stockDisponible = parseInt(opt.dataset.stock);
+                idTallaSeleccionada = opt.value;
+            }
+
+            if (cant > stockDisponible) { showAlert(`No hay suficiente stock para talla ${tallaLabel} (disponible: ${stockDisponible})`, true); return; }
+
+            // Clave única: producto + talla (para permitir misma prenda en distinta talla)
+            const clave = idTallaSeleccionada ? `${id}_t${idTallaSeleccionada}` : `${id}`;
+            const exist = ticketItems.find(t => t._clave == clave);
+            if (exist) {
+                if (exist.cantidad + cant > stockDisponible) { showAlert("Supera el límite disponible", true); return; }
+                exist.cantidad += cant;
+                exist.subtotal = exist.cantidad * exist.precio;
+            } else {
+                ticketItems.push({ _clave: clave, id_producto: prod.id_producto, id_talla: idTallaSeleccionada, sku: prod.sku, nombre: `${prod.nombre_producto} [${tallaLabel}]`, precio: parseFloat(prod.precio_venta), cantidad: cant, subtotal: cant * parseFloat(prod.precio_venta) });
+            }
+            renderTicket();
+        }
+
+        function removeItem(idx) { ticketItems.splice(idx, 1); renderTicket(); }
+
+        function renderTicket() {
+            const tbody = document.getElementById("ticketBody");
+            tbody.innerHTML = "";
+            let tot = 0;
+            ticketItems.forEach((i, idx) => {
+                tot += i.subtotal;
+                tbody.innerHTML += `<tr>
+                    <td>${i.sku}</td><td>${i.nombre}</td><td>${i.cantidad}</td>
+                    <td>$${i.precio.toFixed(2)}</td><td><strong>$${i.subtotal.toFixed(2)}</strong></td>
+                    <td><button onclick="removeItem(${idx})" style="color:red;border:none;background:none;cursor:pointer;font-size:18px;">✕</button></td>
+                </tr>`;
+            });
+            document.getElementById("granTotal").innerText = "$" + tot.toFixed(2);
+        }
+
+        function onPagoChange() { /* sin acción hasta confirmar */ }
+
+        function iniciarPago() {
+            if (ticketItems.length === 0) { showAlert("Agregue al menos una prenda al carrito", true); return; }
+            const pago = document.getElementById("formaPago").value;
+            if (pago === "Tarjeta") {
+                document.getElementById("modalTarjeta").classList.add("open");
+            } else if (pago === "Transferencia") {
+                document.getElementById("transferFolio").textContent = document.getElementById("folioVenta").value;
+                document.getElementById("modalTransferencia").classList.add("open");
+            } else {
+                // Efectivo — procesar directo
+                procesarVenta();
+            }
+        }
+
+        function cerrarModal(id) { document.getElementById(id).classList.remove("open"); }
+
+        function confirmarPagoTarjeta() {
+            cerrarModal("modalTarjeta");
+            procesarVenta();
+        }
+
+        function confirmarPagoTransferencia() {
+            cerrarModal("modalTransferencia");
+            procesarVenta();
+        }
+
+        async function procesarVenta() {
+            const folio = document.getElementById("folioVenta").value;
+            const pago  = document.getElementById("formaPago").value;
+            const empId = localStorage.getItem("usuarioID");
+            const total = ticketItems.reduce((acc, i) => acc + i.subtotal, 0);
+            try {
+                const res = await apiFetch("/api/ventas", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ folio_venta: folio, total, metodo_pago: pago, id_empleado: empId, detalles: ticketItems })
+                });
+                if (res.ok) {
+                    generarTicketImpresion(folio, pago, total);
+                } else {
+                    const err = await res.json();
+                    showAlert(err.error || "Fallo de cobro", true);
+                }
+            } catch(e) { showAlert("Error de conexión", true); }
+        }
+
+        function generarTicketImpresion(folio, pago, total) {
+            const cajero = localStorage.getItem("usuarioNombre") || "Cajero";
+            const fecha  = new Date().toLocaleString("es-MX");
+            let lineas = "";
+            ticketItems.forEach(i => {
+                lineas += `<div class="t-row"><span>${i.sku} ${i.nombre} x${i.cantidad}</span><span>$${i.subtotal.toFixed(2)}</span></div>`;
+            });
+            const iva = total * 0.16;
+            const subtotal = total - iva;
+            document.getElementById("ticketPrint").innerHTML = `
+                <h2>Valery's American Boutique</h2>
+                <div class="t-center" style="font-size:11px;margin-bottom:6px;">Oaxaca, México</div>
+                <div class="t-sep"></div>
+                <div class="t-row"><span>Folio:</span><span><strong>${folio}</strong></span></div>
+                <div class="t-row"><span>Fecha:</span><span>${fecha}</span></div>
+                <div class="t-row"><span>Cajero:</span><span>${cajero}</span></div>
+                <div class="t-sep"></div>
+                ${lineas}
+                <div class="t-sep"></div>
+                <div class="t-row"><span>Subtotal:</span><span>$${subtotal.toFixed(2)}</span></div>
+                <div class="t-row"><span>IVA (16%):</span><span>$${iva.toFixed(2)}</span></div>
+                <div class="t-sep"></div>
+                <div class="t-row t-total"><span>TOTAL:</span><span>$${total.toFixed(2)}</span></div>
+                <div class="t-row"><span>Método:</span><span>${pago}</span></div>
+                <div class="t-sep"></div>
+                <div class="t-center" style="margin-top:8px;font-size:12px;">¡Gracias por su compra!</div>
+                <div class="t-center" style="font-size:11px;">Conserve su ticket para cambios y devoluciones</div>
+            `;
+            // Imprimir y luego redirigir al historial
+            window.print();
+            setTimeout(() => {
+                ticketItems = [];
+                renderTicket();
+                document.getElementById("folioVenta").value = "VAB-" + Math.floor(Math.random() * 90000 + 10000);
+                window.location.href = "Historial_Ventas.html";
+            }, 1000);
+        }
+    </script>
+
+    <button id="menuOpen" onclick="openNav()" aria-label="Abrir menú"><span></span></button>
+    <div id="sidebarOverlay" onclick="closeNav()"></div>
+    <script>
+    (function(){
+        var KEY = 'nav_hidden';
+        var body = document.body;
+        function isMobile(){ return window.matchMedia('(max-width: 900px)').matches; }
+
+        window.toggleNav = function(){
+            if (isMobile()) { body.classList.toggle('nav-open'); return; }
+            var hidden = !body.classList.contains('nav-hidden');
+            body.classList.toggle('nav-hidden', hidden);
+            try { localStorage.setItem(KEY, hidden ? '1':'0'); } catch(e){}
+        };
+        window.openNav = function(){
+            if (isMobile()) { body.classList.add('nav-open'); }
+            else { body.classList.remove('nav-hidden'); try{localStorage.setItem(KEY,'0');}catch(e){} }
+        };
+        window.closeNav = function(){
+            if (isMobile()) { body.classList.remove('nav-open'); }
+            else { body.classList.add('nav-hidden'); try{localStorage.setItem(KEY,'1');}catch(e){} }
+        };
+
+        // Restaurar estado en desktop
+        if (!isMobile()) {
+            try { if (localStorage.getItem(KEY)==='1') body.classList.add('nav-hidden'); } catch(e){}
+        }
+        // Al cambiar de tamaño, limpiar clases que no apliquen
+        window.addEventListener('resize', function(){
+            if (isMobile()) body.classList.remove('nav-hidden');
+            else body.classList.remove('nav-open');
+        });
+    })();
+    </script>
+</body>
+</html>

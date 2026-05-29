@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valery's American Boutique — Seguridad Personal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #1e1b4b; --accent: #7c4fd4; --accent-light: #f3eeff; --bg: #f8fafc; --white: #ffffff; --text-main: #0f172a; --text-muted: #64748b; --border: #e2e8f0; --sidebar-w: 240px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Plus Jakarta Sans", sans-serif; }
+        body { background: var(--bg); color: var(--text-main); display: flex; min-height: 100vh; }
+        .sidebar { width: var(--sidebar-w); background: var(--white); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 50; }
+        .brand { padding: 25px 20px; font-size: 18px; font-weight: 700; color: var(--primary); border-bottom: 1px solid var(--border); }
+        .menu { padding: 20px 10px; display: flex; flex-direction: column; gap: 5px; flex-grow: 1; overflow-y: auto; }
+        .menu-item { padding: 12px 16px; text-decoration: none; color: var(--text-muted); border-radius: 8px; font-size: 14px; font-weight: 500; transition: 0.2s; }
+        .menu-item:hover, .menu-item.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+        .logout { margin-top: auto; color: #ef4444; border-top: 1px solid var(--border); padding: 15px; text-align: center; text-decoration: none; font-size: 14px; font-weight: 600; }
+        .main-content { margin-left: var(--sidebar-w); flex-grow: 1; padding: 40px; max-width: 1200px; }
+        h1 { font-size: 28px; color: var(--primary); margin-bottom: 5px; }
+        .subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 30px; }
+        .card { background: var(--white); padding: 25px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        .metric-card { background: var(--white); padding: 20px; border-radius: 12px; border: 1px solid var(--border); }
+        .metric-title { font-size: 13px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+        .metric-val { font-size: 24px; font-weight: 700; color: var(--primary); margin-top: 8px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; padding: 12px; border-bottom: 2px solid var(--border); color: var(--text-muted); font-size: 13px; font-weight: 600; }
+        td { padding: 14px 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+        .btn { background: var(--accent); color: var(--white); padding: 10px 18px; border-radius: 8px; border: none; font-weight: 600; font-size: 14px; cursor: pointer; transition: 0.2s; text-decoration: none; display: inline-block; }
+        .btn:hover { opacity: 0.9; }
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+        .input-group input, .input-group select, .input-group textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); outline: none; font-size: 14px; }
+        .alert { padding: 12px; border-radius: 8px; margin-bottom: 20px; display: none; font-size: 14px; font-weight: 500; }
+
+        /* ════ SIDEBAR RESPONSIVE + TOGGLE ════ */
+        .sidebar { transition: transform .28s cubic-bezier(.4,0,.2,1); }
+        .sidebar-header { display: flex; align-items: center; justify-content: space-between; }
+        .sidebar-header .brand { border-bottom: none; flex: 1; }
+        #menuToggle {
+            background: none; border: none; cursor: pointer;
+            width: 38px; height: 38px; margin-right: 12px;
+            border-radius: 8px; display: flex; align-items: center;
+            justify-content: center; flex-shrink: 0; transition: background .15s;
+            padding: 0;
+        }
+        #menuToggle:hover { background: var(--accent-light); }
+        #menuToggle span {
+            display: block; width: 18px; height: 2px; border-radius: 2px;
+            background: var(--primary); position: relative; transition: .25s;
+        }
+        #menuToggle span::before, #menuToggle span::after {
+            content: ''; position: absolute; left: 0; width: 18px; height: 2px;
+            border-radius: 2px; background: var(--primary); transition: .25s;
+        }
+        #menuToggle span::before { top: -6px; }
+        #menuToggle span::after  { top: 6px; }
+
+        /* Floating opener (visible only when sidebar hidden) */
+        #menuOpen {
+            position: fixed; top: 16px; left: 16px; z-index: 60;
+            width: 44px; height: 44px; border-radius: 10px;
+            background: var(--accent); color: #fff; border: none; cursor: pointer;
+            display: none; align-items: center; justify-content: center;
+            box-shadow: 0 4px 14px rgba(124,79,212,.4); transition: transform .15s, background .15s;
+        }
+        #menuOpen:hover { background: var(--primary); transform: scale(1.05); }
+        #menuOpen span, #menuOpen span::before, #menuOpen span::after {
+            content: ''; display: block; position: absolute; width: 20px; height: 2px;
+            border-radius: 2px; background: #fff;
+        }
+        #menuOpen span::before { content:''; top: -6px; }
+        #menuOpen span::after  { content:''; top: 6px; }
+        #menuOpen span { position: relative; }
+
+        /* Overlay para móvil */
+        #sidebarOverlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(15,23,42,.45); z-index: 40;
+        }
+
+        /* DESKTOP: sidebar oculto desliza fuera, contenido se expande */
+        body.nav-hidden .sidebar { transform: translateX(-100%); }
+        body.nav-hidden .main-content { margin-left: auto; margin-right: auto; }
+        body.nav-hidden #menuOpen { display: flex; }
+        .main-content { transition: margin-left .28s cubic-bezier(.4,0,.2,1); }
+
+        /* ════ RESPONSIVE — TABLET Y TELÉFONO ════ */
+        @media (max-width: 900px) {
+            .sidebar { transform: translateX(-100%); box-shadow: 4px 0 24px rgba(0,0,0,.12); }
+            .main-content { margin-left: 0 !important; padding: 70px 18px 30px; max-width: 100%; }
+            #menuOpen { display: flex; }
+            body.nav-open .sidebar { transform: translateX(0); }
+            body.nav-open #sidebarOverlay { display: block; }
+            body.nav-open #menuOpen { display: none; }
+
+            /* Tablas con scroll horizontal en pantallas chicas */
+            .card { padding: 16px !important; overflow-x: auto; }
+            table { min-width: 560px; }
+            h1 { font-size: 22px !important; }
+
+            /* Grids colapsan a 1-2 columnas */
+            .grid-4 { grid-template-columns: repeat(2, 1fr) !important; }
+            .grid-3 { grid-template-columns: 1fr !important; }
+            .grid-2 { grid-template-columns: 1fr !important; }
+        }
+        @media (max-width: 560px) {
+            .grid-4 { grid-template-columns: 1fr !important; }
+            .main-content { padding: 66px 12px 24px; }
+            .filters { flex-direction: column; align-items: stretch; }
+            .filters .input-group { min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <button id="menuToggle" onclick="toggleNav()" aria-label="Ocultar menú"><span></span></button>
+            <div class="brand">Valery's Boutique</div>
+        </div>
+        <nav class="menu">
+            <a href="Dashboard.html" class="menu-item">📊 Dashboard</a>
+            <a href="Perfil_Empleado.html" class="menu-item active">👤 Mi Perfil</a>
+            <a href="Login.html" class="logout" onclick="localStorage.clear()">🚪 Cerrar Sesión</a>
+        </nav>
+    </aside>
+    <main class="main-content">
+        <h1>Seguridad Personal</h1>
+        <div class="subtitle">Gestión e Integración de Reglas de Negocio</div>
+        <div class="alert" id="globalAlert"></div>
+        <div class="grid-2">
+            <div class="card" style="text-align: center; padding: 40px 20px;">
+                <div style="width:90px;height:90px;background:var(--accent-light);color:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:bold;margin:0 auto 15px;">🛡️</div>
+                <h2 id="pNombre" style="color:var(--primary); margin-bottom:5px;">Cargando...</h2>
+                <p id="pUsr" style="color:var(--text-muted); font-family:monospace; margin-bottom:15px;">@usuario</p>
+                <span id="pRol" style="background:var(--bg);border:1px solid var(--border);padding:5px 15px;border-radius:15px;font-size:12px;font-weight:bold;color:var(--accent);">Jerarquía</span>
+            </div>
+            <div class="card">
+                <h3>Cambio de Credencial Encriptada</h3>
+                <div class="input-group" style="margin-top:15px;"><label>NUEVA CONTRASEÑA</label><input type="password" id="newPass" placeholder="••••••••"></div>
+                <div class="input-group"><label>CONFIRMAR CLAVE</label><input type="password" id="confPass" placeholder="••••••••"></div>
+                <button class="btn" style="margin-top:10px;" onclick="actualizarClave()">Aplicar Cifrado</button>
+            </div>
+        </div>
+    </main>
+    <script src="auth.js"></script>
+    <script>
+        const _u = getUsuario(); const usuarioID = _u.id;
+        if (!requireLogin()) {}
+        function showAlert(msg, isError = false) {
+            const box = document.getElementById("globalAlert"); box.style.display = "block";
+            box.style.background = isError ? "#fee2e2" : "#dcfce7"; box.style.color = isError ? "#991b1b" : "#166534";
+            box.innerText = msg; setTimeout(() => box.style.display = "none", 5000);
+        }
+window.onload = async () => { const uid = localStorage.getItem("usuarioID"); try { const res = await apiFetch("/api/empleados"); const data = await res.json(); const miEmp = data.find(e => e.id_empleado == uid); if(miEmp) { document.getElementById("pNombre").innerText = miEmp.nombre + " " + miEmp.apellido_paterno; document.getElementById("pUsr").innerText = "@" + miEmp.usuario; document.getElementById("pRol").innerText = miEmp.nombre_rol || "Personal Operativo"; } } catch(e){} };
+        async function actualizarClave() { const p1 = document.getElementById("newPass").value, p2 = document.getElementById("confPass").value, uid = localStorage.getItem("usuarioID"); if(!p1 || p1 !== p2) { showAlert("Las contraseñas ingresadas no coinciden", true); return; } try { const res = await apiFetch("/api/empleados/" + uid + "/password", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ contrasena: p1 }) }); if(res.ok) { showAlert("Clave actualizada exitosamente con bcrypt"); document.getElementById("newPass").value = ""; document.getElementById("confPass").value = ""; } } catch(e){} }
+    </script>
+
+    <button id="menuOpen" onclick="openNav()" aria-label="Abrir menú"><span></span></button>
+    <div id="sidebarOverlay" onclick="closeNav()"></div>
+    <script>
+    (function(){
+        var KEY = 'nav_hidden';
+        var body = document.body;
+        function isMobile(){ return window.matchMedia('(max-width: 900px)').matches; }
+
+        window.toggleNav = function(){
+            if (isMobile()) { body.classList.toggle('nav-open'); return; }
+            var hidden = !body.classList.contains('nav-hidden');
+            body.classList.toggle('nav-hidden', hidden);
+            try { localStorage.setItem(KEY, hidden ? '1':'0'); } catch(e){}
+        };
+        window.openNav = function(){
+            if (isMobile()) { body.classList.add('nav-open'); }
+            else { body.classList.remove('nav-hidden'); try{localStorage.setItem(KEY,'0');}catch(e){} }
+        };
+        window.closeNav = function(){
+            if (isMobile()) { body.classList.remove('nav-open'); }
+            else { body.classList.add('nav-hidden'); try{localStorage.setItem(KEY,'1');}catch(e){} }
+        };
+
+        // Restaurar estado en desktop
+        if (!isMobile()) {
+            try { if (localStorage.getItem(KEY)==='1') body.classList.add('nav-hidden'); } catch(e){}
+        }
+        // Al cambiar de tamaño, limpiar clases que no apliquen
+        window.addEventListener('resize', function(){
+            if (isMobile()) body.classList.remove('nav-hidden');
+            else body.classList.remove('nav-open');
+        });
+    })();
+    </script>
+</body>
+</html>

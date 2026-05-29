@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valery's American Boutique — Auditoría e Impresión de Tickets</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+
+        :root {
+            --primary: #1e1b4b;
+            --accent: #7c4fd4;
+            --accent-light: #f3eeff;
+            --bg: #f8fafc;
+            --white: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --sidebar-w: 240px;
+        }
+
+        *{
+            box-sizing:border-box;
+            margin:0;
+            padding:0;
+            font-family:"Plus Jakarta Sans",sans-serif;
+        }
+
+        body{
+            background:var(--bg);
+            color:var(--text-main);
+            display:flex;
+            min-height:100vh;
+        }
+
+        .sidebar{
+            width:var(--sidebar-w);
+            background:var(--white);
+            border-right:1px solid var(--border);
+            display:flex;
+            flex-direction:column;
+            position:fixed;
+            height:100vh;
+            z-index:50;
+        }
+
+        .brand{
+            padding:25px 20px;
+            font-size:18px;
+            font-weight:700;
+            color:var(--primary);
+            border-bottom:1px solid var(--border);
+        }
+
+        .menu{
+            padding:20px 10px;
+            display:flex;
+            flex-direction:column;
+            gap:5px;
+            flex-grow:1;
+            overflow-y:auto;
+        }
+
+        .menu-item{
+            padding:12px 16px;
+            text-decoration:none;
+            color:var(--text-muted);
+            border-radius:8px;
+            font-size:14px;
+            font-weight:500;
+            transition:.2s;
+        }
+
+        .menu-item:hover,
+        .menu-item.active{
+            background:var(--accent-light);
+            color:var(--accent);
+            font-weight:600;
+        }
+
+        .logout{
+            margin-top:auto;
+            color:#ef4444;
+            border-top:1px solid var(--border);
+            padding:15px;
+            text-align:center;
+            text-decoration:none;
+            font-size:14px;
+            font-weight:600;
+        }
+
+        .main-content{
+            margin-left:var(--sidebar-w);
+            flex-grow:1;
+            padding:40px;
+            max-width:1200px;
+        }
+
+        h1{
+            font-size:28px;
+            color:var(--primary);
+            margin-bottom:5px;
+        }
+
+        .subtitle{
+            color:var(--text-muted);
+            font-size:14px;
+            margin-bottom:30px;
+        }
+
+        .card{
+            background:var(--white);
+            padding:25px;
+            border-radius:12px;
+            border:1px solid var(--border);
+            box-shadow:0 1px 3px rgba(0,0,0,.05);
+            margin-bottom:25px;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            margin-top:10px;
+        }
+
+        th{
+            text-align:left;
+            padding:12px;
+            border-bottom:2px solid var(--border);
+            color:var(--text-muted);
+            font-size:13px;
+            font-weight:600;
+        }
+
+        td{
+            padding:14px 12px;
+            border-bottom:1px solid var(--border);
+            font-size:14px;
+        }
+
+        .btn{
+            background:var(--accent);
+            color:var(--white);
+            padding:10px 18px;
+            border-radius:8px;
+            border:none;
+            font-weight:600;
+            font-size:14px;
+            cursor:pointer;
+            transition:.2s;
+        }
+
+        .btn:hover{
+            opacity:.9;
+        }
+
+        .alert{
+            padding:12px;
+            border-radius:8px;
+            margin-bottom:20px;
+            display:none;
+            font-size:14px;
+            font-weight:500;
+        }
+
+        .modal-overlay{
+            display:none;
+            position:fixed;
+            inset:0;
+            background:rgba(0,0,0,.5);
+            z-index:1000;
+            align-items:center;
+            justify-content:center;
+        }
+
+        .modal-overlay.open{
+            display:flex;
+        }
+
+        .modal{
+            background:var(--white);
+            border-radius:16px;
+            padding:32px;
+            width:620px;
+            max-width:95vw;
+            max-height:90vh;
+            overflow-y:auto;
+            box-shadow:0 20px 60px rgba(0,0,0,.2);
+        }
+
+        @media print {
+
+            body > *:not(#modalVerTicket){
+                display:none !important;
+            }
+
+            .modal-overlay{
+                display:flex !important;
+                position:static !important;
+                background:none !important;
+            }
+
+            .modal{
+                box-shadow:none !important;
+            }
+
+            #btnCerrarTicket{
+                display:none !important;
+            }
+        }
+
+
+        /* ════ SIDEBAR RESPONSIVE + TOGGLE ════ */
+        .sidebar { transition: transform .28s cubic-bezier(.4,0,.2,1); }
+        .sidebar-header { display: flex; align-items: center; justify-content: space-between; }
+        .sidebar-header .brand { border-bottom: none; flex: 1; }
+        #menuToggle {
+            background: none; border: none; cursor: pointer;
+            width: 38px; height: 38px; margin-right: 12px;
+            border-radius: 8px; display: flex; align-items: center;
+            justify-content: center; flex-shrink: 0; transition: background .15s;
+            padding: 0;
+        }
+        #menuToggle:hover { background: var(--accent-light); }
+        #menuToggle span {
+            display: block; width: 18px; height: 2px; border-radius: 2px;
+            background: var(--primary); position: relative; transition: .25s;
+        }
+        #menuToggle span::before, #menuToggle span::after {
+            content: ''; position: absolute; left: 0; width: 18px; height: 2px;
+            border-radius: 2px; background: var(--primary); transition: .25s;
+        }
+        #menuToggle span::before { top: -6px; }
+        #menuToggle span::after  { top: 6px; }
+
+        /* Floating opener (visible only when sidebar hidden) */
+        #menuOpen {
+            position: fixed; top: 16px; left: 16px; z-index: 60;
+            width: 44px; height: 44px; border-radius: 10px;
+            background: var(--accent); color: #fff; border: none; cursor: pointer;
+            display: none; align-items: center; justify-content: center;
+            box-shadow: 0 4px 14px rgba(124,79,212,.4); transition: transform .15s, background .15s;
+        }
+        #menuOpen:hover { background: var(--primary); transform: scale(1.05); }
+        #menuOpen span, #menuOpen span::before, #menuOpen span::after {
+            content: ''; display: block; position: absolute; width: 20px; height: 2px;
+            border-radius: 2px; background: #fff;
+        }
+        #menuOpen span::before { content:''; top: -6px; }
+        #menuOpen span::after  { content:''; top: 6px; }
+        #menuOpen span { position: relative; }
+
+        /* Overlay para móvil */
+        #sidebarOverlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(15,23,42,.45); z-index: 40;
+        }
+
+        /* DESKTOP: sidebar oculto desliza fuera, contenido se expande */
+        body.nav-hidden .sidebar { transform: translateX(-100%); }
+        body.nav-hidden .main-content { margin-left: auto; margin-right: auto; }
+        body.nav-hidden #menuOpen { display: flex; }
+        .main-content { transition: margin-left .28s cubic-bezier(.4,0,.2,1); }
+
+        /* ════ RESPONSIVE — TABLET Y TELÉFONO ════ */
+        @media (max-width: 900px) {
+            .sidebar { transform: translateX(-100%); box-shadow: 4px 0 24px rgba(0,0,0,.12); }
+            .main-content { margin-left: 0 !important; padding: 70px 18px 30px; max-width: 100%; }
+            #menuOpen { display: flex; }
+            body.nav-open .sidebar { transform: translateX(0); }
+            body.nav-open #sidebarOverlay { display: block; }
+            body.nav-open #menuOpen { display: none; }
+
+            /* Tablas con scroll horizontal en pantallas chicas */
+            .card { padding: 16px !important; overflow-x: auto; }
+            table { min-width: 560px; }
+            h1 { font-size: 22px !important; }
+
+            /* Grids colapsan a 1-2 columnas */
+            .grid-4 { grid-template-columns: repeat(2, 1fr) !important; }
+            .grid-3 { grid-template-columns: 1fr !important; }
+            .grid-2 { grid-template-columns: 1fr !important; }
+        }
+        @media (max-width: 560px) {
+            .grid-4 { grid-template-columns: 1fr !important; }
+            .main-content { padding: 66px 12px 24px; }
+            .filters { flex-direction: column; align-items: stretch; }
+            .filters .input-group { min-width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="sidebar-header">
+            <button id="menuToggle" onclick="toggleNav()" aria-label="Ocultar menú"><span></span></button>
+            <div class="brand">
+            Valery's Boutique
+        </div>
+        </div>
+
+        <nav class="menu">
+
+            <a href="Dashboard.html" class="menu-item">
+                📊 Dashboard
+            </a>
+
+            <a href="Ventas.html" class="menu-item">
+                💰 Punto de Venta
+            </a>
+
+            <a href="Historial_Ventas.html" class="menu-item active">
+                📜 Historial Ventas
+            </a>
+
+            <a href="Devoluciones.html" class="menu-item">
+                📦 Devoluciones
+            </a>
+
+            <a href="Login.html"
+               class="logout"
+               onclick="localStorage.clear()">
+
+                🚪 Cerrar Sesión
+
+            </a>
+
+        </nav>
+
+    </aside>
+
+    <main class="main-content">
+
+        <h1>
+            Auditoría e Impresión de Tickets
+        </h1>
+
+        <div class="subtitle">
+            Gestión e Integración de Reglas de Negocio
+        </div>
+
+        <div class="alert" id="globalAlert"></div>
+
+        <div class="card">
+
+            <h3>
+                Comprobantes y Transacciones (RF-15)
+            </h3>
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>FOLIO</th>
+                        <th>FECHA COBRO</th>
+                        <th>OPERADOR</th>
+                        <th>MÉTODO DE PAGO</th>
+                        <th>TOTAL BRUTO</th>
+                        <th>AUDITAR</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="listaVentas"></tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modalVerTicket">
+
+        <div class="modal">
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+
+                <h2 style="font-size:18px;color:var(--primary);">
+                    🧾 Ticket
+                    <span id="modalTicketFolio"></span>
+                </h2>
+
+                <button
+                    id="btnCerrarTicket"
+                    onclick="cerrarModalTicket()"
+                    style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--text-muted);"
+                >
+                    ✕
+                </button>
+
+            </div>
+
+            <div id="modalTicketBody"></div>
+
+            <div
+                style="margin-top:16px;display:flex;gap:10px;justify-content:flex-end;"
+            >
+
+                <button
+                    onclick="cerrarModalTicket()"
+                    style="background:#f1f5f9;color:var(--text-main);padding:10px 18px;border-radius:8px;border:none;font-weight:600;cursor:pointer;"
+                >
+                    Cerrar
+                </button>
+
+                <button onclick="window.print()" class="btn" style="background:#0ea5e9;">
+                    🖨 Imprimir
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="auth.js"></script>
+
+    <script>
+
+        const _u = getUsuario();
+        const usuarioID = _u.id;
+
+        if (!requireLogin()) {}
+        if (!requireRolPage(1,2,5,6)) {}
+
+        function showAlert(msg, isError = false){
+
+            const box = document.getElementById("globalAlert");
+
+            box.style.display = "block";
+
+            box.style.background = isError
+                ? "#fee2e2"
+                : "#dcfce7";
+
+            box.style.color = isError
+                ? "#991b1b"
+                : "#166534";
+
+            box.innerText = msg;
+
+            setTimeout(() => {
+                box.style.display = "none";
+            }, 5000);
+        }
+
+        // =========================
+        // CARGAR VENTAS
+        // =========================
+        window.onload = async () => {
+
+            try {
+
+                const res = await apiFetch("/api/ventas");
+
+                if (!res.ok) {
+                    showAlert("No se pudieron cargar las ventas", true);
+                    return;
+                }
+
+                const data = await res.json();
+
+                const tbody = document.getElementById("listaVentas");
+
+                tbody.innerHTML = "";
+
+                if (data.length === 0){
+
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6"
+                                style="text-align:center;padding:30px;color:#64748b;">
+                                No hay ventas registradas
+                            </td>
+                        </tr>
+                    `;
+
+                    return;
+                }
+
+                data.forEach(v => {
+
+                    tbody.innerHTML += `
+
+                        <tr>
+
+                            <td>
+                                <strong>${v.folio_venta}</strong>
+                            </td>
+
+                            <td>
+                                ${new Date(v.fecha_venta).toLocaleString()}
+                            </td>
+
+                            <td>
+                                ${v.vendedor || "Mostrador"}
+                            </td>
+
+                            <td>
+                                ${v.metodo_pago}
+                            </td>
+
+                            <td style="color:var(--accent);font-weight:bold;">
+                                $${parseFloat(v.total).toFixed(2)}
+                            </td>
+
+                            <td>
+
+                                <button
+                                    class="btn"
+                                    style="padding:5px 10px;font-size:12px;"
+                                    onclick="imprimirTicket('${v.folio_venta}')"
+                                >
+                                    Ver Ticket
+                                </button>
+
+                            </td>
+
+                        </tr>
+                    `;
+                });
+
+            } catch(e){
+
+                console.error(e);
+
+                showAlert(
+                    "Error cargando historial de ventas",
+                    true
+                );
+            }
+        };
+
+        // =========================
+        // VER TICKET
+        // =========================
+        async function imprimirTicket(folio){
+
+            try {
+
+                const res = await apiFetch(
+                    "/api/tickets/" + folio
+                );
+
+                if (!res.ok){
+
+                    showAlert(
+                        "No se pudo cargar ticket",
+                        true
+                    );
+
+                    return;
+                }
+
+                const data = await res.json();
+
+                document.getElementById(
+                    "modalTicketFolio"
+                ).innerText = data.venta.folio;
+
+                let html = `
+
+                    <div style="font-size:14px;line-height:1.8;">
+
+                        <strong>Fecha:</strong>
+                        ${new Date(data.venta.fecha).toLocaleString()}
+                        <br>
+
+                        <strong>Cajero:</strong>
+                        ${data.venta.vendedor || "Caja"}
+                        <br>
+
+                        <strong>Método:</strong>
+                        ${data.venta.forma_pago}
+                        <br><br>
+
+                        <table style="width:100%;border-collapse:collapse;">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th style="border-bottom:1px solid #ccc;padding:8px;text-align:left;">
+                                        SKU
+                                    </th>
+
+                                    <th style="border-bottom:1px solid #ccc;padding:8px;text-align:left;">
+                                        Producto
+                                    </th>
+
+                                    <th style="border-bottom:1px solid #ccc;padding:8px;text-align:center;">
+                                        Cant.
+                                    </th>
+
+                                    <th style="border-bottom:1px solid #ccc;padding:8px;text-align:center;">
+                                        Precio
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+                `;
+
+                data.detalles.forEach(d => {
+
+                    html += `
+
+                        <tr>
+
+                            <td style="padding:8px;">
+                                ${d.sku}
+                            </td>
+
+                            <td style="padding:8px;">
+                                ${d.nombre_producto}
+                            </td>
+
+                            <td style="padding:8px;text-align:center;">
+                                ${d.cantidad}
+                            </td>
+
+                            <td style="padding:8px;text-align:center;">
+                                $${parseFloat(d.precio_unitario).toFixed(2)}
+                            </td>
+
+                        </tr>
+                    `;
+                });
+
+                html += `
+
+                            </tbody>
+
+                        </table>
+
+                        <br>
+
+                        <div style="
+                            text-align:right;
+                            font-size:20px;
+                            font-weight:bold;
+                            color:var(--accent);
+                        ">
+                            TOTAL:
+                            $${parseFloat(data.venta.total).toFixed(2)}
+                        </div>
+
+                    </div>
+                `;
+
+                document.getElementById(
+                    "modalTicketBody"
+                ).innerHTML = html;
+
+                document
+                    .getElementById("modalVerTicket")
+                    .classList.add("open");
+
+            } catch(e){
+
+                console.error(e);
+
+                showAlert(
+                    "Error cargando ticket",
+                    true
+                );
+            }
+        }
+
+        // =========================
+        // CERRAR MODAL
+        // =========================
+        function cerrarModalTicket(){
+
+            document
+                .getElementById("modalVerTicket")
+                .classList.remove("open");
+        }
+
+    </script>
+
+
+    <button id="menuOpen" onclick="openNav()" aria-label="Abrir menú"><span></span></button>
+    <div id="sidebarOverlay" onclick="closeNav()"></div>
+    <script>
+    (function(){
+        var KEY = 'nav_hidden';
+        var body = document.body;
+        function isMobile(){ return window.matchMedia('(max-width: 900px)').matches; }
+
+        window.toggleNav = function(){
+            if (isMobile()) { body.classList.toggle('nav-open'); return; }
+            var hidden = !body.classList.contains('nav-hidden');
+            body.classList.toggle('nav-hidden', hidden);
+            try { localStorage.setItem(KEY, hidden ? '1':'0'); } catch(e){}
+        };
+        window.openNav = function(){
+            if (isMobile()) { body.classList.add('nav-open'); }
+            else { body.classList.remove('nav-hidden'); try{localStorage.setItem(KEY,'0');}catch(e){} }
+        };
+        window.closeNav = function(){
+            if (isMobile()) { body.classList.remove('nav-open'); }
+            else { body.classList.add('nav-hidden'); try{localStorage.setItem(KEY,'1');}catch(e){} }
+        };
+
+        // Restaurar estado en desktop
+        if (!isMobile()) {
+            try { if (localStorage.getItem(KEY)==='1') body.classList.add('nav-hidden'); } catch(e){}
+        }
+        // Al cambiar de tamaño, limpiar clases que no apliquen
+        window.addEventListener('resize', function(){
+            if (isMobile()) body.classList.remove('nav-hidden');
+            else body.classList.remove('nav-open');
+        });
+    })();
+    </script>
+</body>
+</html>

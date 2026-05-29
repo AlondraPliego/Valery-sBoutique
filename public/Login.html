@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valery's American Boutique — Acceso</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #1e1b4b; --accent: #7c4fd4; --bg: #f8fafc; --white: #ffffff; --border: #e2e8f0; --text-muted: #64748b; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Plus Jakarta Sans", sans-serif; }
+        body { background: var(--bg); display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+        .login-card { background: var(--white); border-radius: 16px; padding: 48px 40px; width: 420px; max-width: 92vw; border: 1px solid var(--border); box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+        @media (max-width: 480px) { .login-card { padding: 32px 22px; } }
+        .logo { text-align: center; margin-bottom: 32px; }
+        .logo h1 { font-size: 24px; font-weight: 800; color: var(--primary); }
+        .logo p { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+        .input-group { margin-bottom: 18px; }
+        .input-group label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; }
+        .input-group input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); font-size: 15px; outline: none; transition: 0.2s; }
+        .input-group input:focus { border-color: var(--accent); }
+        .btn { width: 100%; background: var(--accent); color: white; padding: 13px; border-radius: 10px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s; margin-top: 8px; }
+        .btn:hover { opacity: 0.9; }
+        .alert { padding: 12px; border-radius: 8px; margin-bottom: 18px; display: none; font-size: 13px; font-weight: 600; background: #fee2e2; color: #991b1b; }
+        .version { text-align: center; margin-top: 24px; font-size: 11px; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="logo">
+            <h1>Valery's Boutique</h1>
+            <p>Sistema de Gestión Interno</p>
+        </div>
+        <div class="alert" id="alertBox"></div>
+        <div class="input-group">
+            <label>Usuario</label>
+            <input type="text" id="usuario" placeholder="Ingresa tu usuario" autocomplete="username">
+        </div>
+        <div class="input-group">
+            <label>Contraseña</label>
+            <input type="password" id="contrasena" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter') iniciarSesion()">
+        </div>
+        <button class="btn" onclick="iniciarSesion()">Iniciar Sesión</button>
+        <div class="version">v2.0 — Valery's American Boutique © 2025</div>
+    </div>
+    <script>
+        // Si ya hay sesión, redirigir al dashboard
+        if (localStorage.getItem('usuarioID') && localStorage.getItem('usuarioIdRol')) {
+            window.location.href = 'Dashboard.html';
+        }
+
+        async function iniciarSesion() {
+            const usuario = document.getElementById('usuario').value.trim();
+            const contrasena = document.getElementById('contrasena').value;
+            const alertBox = document.getElementById('alertBox');
+            alertBox.style.display = 'none';
+
+            if (!usuario || !contrasena) {
+                alertBox.style.display = 'block';
+                alertBox.textContent = 'Ingresa tu usuario y contraseña';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ usuario, contrasena })
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    // Guardar sesión completa incluyendo id_rol
+                    localStorage.setItem('usuarioID',    data.usuario.id_empleado);
+                    localStorage.setItem('usuarioNombre',data.usuario.nombre_completo);
+                    localStorage.setItem('usuarioRol',   data.usuario.rol);
+                    localStorage.setItem('usuarioIdRol', data.usuario.id_rol);
+                    window.location.href = 'Dashboard.html';
+                } else {
+                    alertBox.style.display = 'block';
+                    alertBox.textContent = data.error || 'Error al iniciar sesión';
+                }
+            } catch (e) {
+                alertBox.style.display = 'block';
+                alertBox.textContent = 'Error de conexión con el servidor';
+            }
+        }
+    </script>
+</body>
+</html>

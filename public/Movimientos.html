@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valery's American Boutique — Bitácora de Almacén</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #1e1b4b; --accent: #7c4fd4; --accent-light: #f3eeff; --bg: #f8fafc; --white: #ffffff; --text-main: #0f172a; --text-muted: #64748b; --border: #e2e8f0; --sidebar-w: 240px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Plus Jakarta Sans", sans-serif; }
+        body { background: var(--bg); color: var(--text-main); display: flex; min-height: 100vh; }
+        .sidebar { width: var(--sidebar-w); background: var(--white); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 50; }
+        .brand { padding: 25px 20px; font-size: 18px; font-weight: 700; color: var(--primary); border-bottom: 1px solid var(--border); }
+        .menu { padding: 20px 10px; display: flex; flex-direction: column; gap: 5px; flex-grow: 1; overflow-y: auto; }
+        .menu-item { padding: 12px 16px; text-decoration: none; color: var(--text-muted); border-radius: 8px; font-size: 14px; font-weight: 500; transition: 0.2s; }
+        .menu-item:hover, .menu-item.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+        .logout { margin-top: auto; color: #ef4444; border-top: 1px solid var(--border); padding: 15px; text-align: center; text-decoration: none; font-size: 14px; font-weight: 600; }
+        .main-content { margin-left: var(--sidebar-w); flex-grow: 1; padding: 40px; max-width: 1300px; }
+        h1 { font-size: 28px; color: var(--primary); margin-bottom: 5px; }
+        .subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 30px; }
+        .card { background: var(--white); padding: 25px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; padding: 12px; border-bottom: 2px solid var(--border); color: var(--text-muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+        td { padding: 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+        tr:hover td { background: #fafbff; }
+        .btn { background: var(--accent); color: var(--white); padding: 10px 18px; border-radius: 8px; border: none; font-weight: 600; font-size: 14px; cursor: pointer; transition: 0.2s; }
+        .btn:hover { opacity: 0.88; }
+        .btn-sm { padding: 5px 12px; font-size: 12px; border-radius: 6px; }
+        .btn-edit { background: #0ea5e9; }
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; letter-spacing:.03em; }
+        .input-group input, .input-group select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); outline: none; font-size: 14px; transition: border .15s; }
+        .input-group input:focus, .input-group select:focus { border-color: var(--accent); }
+        .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; display: none; font-size: 14px; font-weight: 500; }
+
+        /* Búsqueda bitácora */
+        .search-bar { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; }
+        .search-bar input { flex: 1; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border); font-size: 14px; outline: none; transition: border .15s; }
+        .search-bar input:focus { border-color: var(--accent); }
+        .search-bar select { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; outline: none; color: var(--text-muted); }
+        .result-count { font-size: 13px; color: var(--text-muted); font-weight: 500; white-space: nowrap; }
+
+        /* Producto seleccionado info */
+        .prod-info-box { background: var(--accent-light); border: 1px solid #c4b5fd; border-radius: 10px; padding: 14px 18px; margin-bottom: 18px; display: none; }
+        .prod-info-box .prod-nombre { font-weight: 700; color: var(--primary); font-size: 15px; }
+        .prod-info-box .prod-meta { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+        .prod-stock-pill { display: inline-block; background: white; border: 1px solid #c4b5fd; border-radius: 20px; padding: 3px 12px; font-size: 13px; font-weight: 700; color: var(--accent); margin-left: 10px; }
+
+        /* Chips de flujo */
+        .chip-entrada { background: #dcfce7; color: #166534; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+        .chip-salida  { background: #fee2e2; color: #991b1b; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+        .chip-ajuste  { background: #eff6ff; color: #1d4ed8; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+
+        /* Modal */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 100; align-items: center; justify-content: center; }
+        .modal-overlay.open { display: flex; }
+        .modal { background: var(--white); border-radius: 16px; padding: 30px; width: 560px; max-width: 95vw; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); position: relative; }
+        .modal h3 { font-size: 18px; color: var(--primary); margin-bottom: 4px; }
+        .modal .modal-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+        .modal-close { position: absolute; top: 18px; right: 18px; background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted); }
+        .modal-close:hover { color: var(--text-main); }
+        .stock-display { font-size: 32px; font-weight: 700; color: var(--primary); }
+        .stock-label   { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
+        .talla-row { display: flex; align-items: center; gap: 10px; background: var(--bg); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; }
+        .talla-row .talla-name { font-weight: 700; color: #1d4ed8; font-size: 13px; min-width: 42px; }
+        .talla-row .talla-stock-label { font-size: 12px; color: var(--text-muted); flex: 1; }
+        .talla-row input[type=number] { width: 80px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+        .modal-section { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 18px; }
+        .modal-section h4 { font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 14px; }
+        .add-talla-form { display: flex; gap: 10px; align-items: flex-end; margin-top: 10px; }
+        .add-talla-form select, .add-talla-form input { padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+        .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+        /* ════ SIDEBAR RESPONSIVE + TOGGLE ════ */
+        .sidebar { transition: transform .28s cubic-bezier(.4,0,.2,1); }
+        .sidebar-header { display: flex; align-items: center; justify-content: space-between; }
+        .sidebar-header .brand { border-bottom: none; flex: 1; }
+        #menuToggle {
+            background: none; border: none; cursor: pointer;
+            width: 38px; height: 38px; margin-right: 12px;
+            border-radius: 8px; display: flex; align-items: center;
+            justify-content: center; flex-shrink: 0; transition: background .15s;
+            padding: 0;
+        }
+        #menuToggle:hover { background: var(--accent-light); }
+        #menuToggle span {
+            display: block; width: 18px; height: 2px; border-radius: 2px;
+            background: var(--primary); position: relative; transition: .25s;
+        }
+        #menuToggle span::before, #menuToggle span::after {
+            content: ''; position: absolute; left: 0; width: 18px; height: 2px;
+            border-radius: 2px; background: var(--primary); transition: .25s;
+        }
+        #menuToggle span::before { top: -6px; }
+        #menuToggle span::after  { top: 6px; }
+
+        /* Floating opener (visible only when sidebar hidden) */
+        #menuOpen {
+            position: fixed; top: 16px; left: 16px; z-index: 60;
+            width: 44px; height: 44px; border-radius: 10px;
+            background: var(--accent); color: #fff; border: none; cursor: pointer;
+            display: none; align-items: center; justify-content: center;
+            box-shadow: 0 4px 14px rgba(124,79,212,.4); transition: transform .15s, background .15s;
+        }
+        #menuOpen:hover { background: var(--primary); transform: scale(1.05); }
+        #menuOpen span, #menuOpen span::before, #menuOpen span::after {
+            content: ''; display: block; position: absolute; width: 20px; height: 2px;
+            border-radius: 2px; background: #fff;
+        }
+        #menuOpen span::before { content:''; top: -6px; }
+        #menuOpen span::after  { content:''; top: 6px; }
+        #menuOpen span { position: relative; }
+
+        /* Overlay para móvil */
+        #sidebarOverlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(15,23,42,.45); z-index: 40;
+        }
+
+        /* DESKTOP: sidebar oculto desliza fuera, contenido se expande */
+        body.nav-hidden .sidebar { transform: translateX(-100%); }
+        body.nav-hidden .main-content { margin-left: auto; margin-right: auto; }
+        body.nav-hidden #menuOpen { display: flex; }
+        .main-content { transition: margin-left .28s cubic-bezier(.4,0,.2,1); }
+
+        /* ════ RESPONSIVE — TABLET Y TELÉFONO ════ */
+        @media (max-width: 900px) {
+            .sidebar { transform: translateX(-100%); box-shadow: 4px 0 24px rgba(0,0,0,.12); }
+            .main-content { margin-left: 0 !important; padding: 70px 18px 30px; max-width: 100%; }
+            #menuOpen { display: flex; }
+            body.nav-open .sidebar { transform: translateX(0); }
+            body.nav-open #sidebarOverlay { display: block; }
+            body.nav-open #menuOpen { display: none; }
+
+            /* Tablas con scroll horizontal en pantallas chicas */
+            .card { padding: 16px !important; overflow-x: auto; }
+            table { min-width: 560px; }
+            h1 { font-size: 22px !important; }
+
+            /* Grids colapsan a 1-2 columnas */
+            .grid-4 { grid-template-columns: repeat(2, 1fr) !important; }
+            .grid-3 { grid-template-columns: 1fr !important; }
+            .grid-2 { grid-template-columns: 1fr !important; }
+        }
+        @media (max-width: 560px) {
+            .grid-4 { grid-template-columns: 1fr !important; }
+            .main-content { padding: 66px 12px 24px; }
+            .filters { flex-direction: column; align-items: stretch; }
+            .filters .input-group { min-width: 100%; }
+        }
+
+        /* ════ BOTONES DE ACCIÓN TIPO ÍCONO + TOOLTIP ════ */
+        .icon-btn {
+            width: 34px; height: 34px; border: none; border-radius: 8px;
+            cursor: pointer; color: #fff; font-size: 15px; line-height: 1;
+            display: inline-flex; align-items: center; justify-content: center;
+            margin: 0 2px; position: relative; transition: transform .12s, filter .12s;
+        }
+        .icon-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+        .icon-btn.act-edit    { background: #7c4fd4; }
+        .icon-btn.act-off     { background: #f97316; }
+        .icon-btn.act-on      { background: #16a34a; }
+        .icon-btn.act-del     { background: #dc2626; }
+        /* Tooltip */
+        .icon-btn[data-tip]::after {
+            content: attr(data-tip);
+            position: absolute; bottom: 125%; left: 50%; transform: translateX(-50%) translateY(4px);
+            background: #1e1b4b; color: #fff; font-size: 11px; font-weight: 600;
+            padding: 4px 9px; border-radius: 6px; white-space: nowrap;
+            opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; z-index: 50;
+        }
+        .icon-btn[data-tip]::before {
+            content: ''; position: absolute; bottom: 125%; left: 50%;
+            transform: translateX(-50%) translateY(4px);
+            border: 5px solid transparent; border-top-color: #1e1b4b;
+            margin-bottom: -4px; opacity: 0; transition: opacity .15s, transform .15s; z-index: 50;
+        }
+        .icon-btn[data-tip]:hover::after,
+        .icon-btn[data-tip]:hover::before { opacity: 1; transform: translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <button id="menuToggle" onclick="toggleNav()" aria-label="Ocultar menú"><span></span></button>
+            <div class="brand">Valery's Boutique</div>
+        </div>
+        <nav class="menu">
+            <a href="Dashboard.html" class="menu-item">📊 Dashboard</a>
+            <a href="Inventario.html" class="menu-item">👕 Inventario</a>
+            <a href="Movimientos.html" class="menu-item active">🔄 Bitácora Almacén</a>
+            <a href="Categorias.html" class="menu-item">📁 Categorías</a>
+            <a href="Proveedores.html" class="menu-item">🚚 Proveedores</a>
+            <a href="Login.html" class="logout" onclick="localStorage.clear()">🚪 Cerrar Sesión</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <h1>Bitácora de Almacén</h1>
+        <div class="subtitle">Entradas, salidas, ajustes y gestión de stock por talla</div>
+        <div class="alert" id="globalAlert"></div>
+
+        <!-- REGISTRAR MOVIMIENTO -->
+        <div class="card">
+            <h3 style="margin-bottom:16px;">Asentar Flujo de Almacén</h3>
+
+            <!-- Buscador de producto -->
+            <div class="input-group">
+                <label>BUSCAR PRENDA (nombre o SKU)</label>
+                <input type="text" id="movBusqueda" placeholder="🔍  Escribe nombre o SKU para filtrar..." oninput="filtrarSelectProducto()">
+            </div>
+
+            <div class="grid-4">
+                <div class="input-group">
+                    <label>PRENDA ESPECÍFICA</label>
+                    <select id="movProd" onchange="onMovProdChange()">
+                        <option value="">-- Seleccione --</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>TIPO DE OPERACIÓN</label>
+                    <select id="movTipo" onchange="toggleMotivoAjuste()">
+                        <option value="entrada">Entrada a Stock</option>
+                        <option value="salida">Salida (Merma/Dañado)</option>
+                        <option value="ajuste">Ajuste de Conteo Físico</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>PIEZAS AFECTADAS</label>
+                    <input type="number" id="movCant" value="5" min="1">
+                </div>
+                <div class="input-group">
+                    <label>JUSTIFICACIÓN</label>
+                    <input type="text" id="movDesc" placeholder="Detalle de la operación">
+                </div>
+            </div>
+
+            <!-- Info del producto seleccionado -->
+            <div class="prod-info-box" id="prodInfoBox">
+                <div class="prod-nombre" id="prodInfoNombre">—</div>
+                <div class="prod-meta">
+                    SKU: <strong id="prodInfoSku">—</strong> &nbsp;|&nbsp;
+                    Talla: <strong id="prodInfoTalla">—</strong> &nbsp;|&nbsp;
+                    Color: <strong id="prodInfoColor">—</strong>
+                    <span class="prod-stock-pill">Stock: <span id="prodInfoStock">—</span></span>
+                </div>
+            </div>
+
+            <div id="divMotivoAjuste" style="display:none; margin-bottom:15px;">
+                <div class="input-group">
+                    <label>MOTIVO DE AJUSTE <span style="color:#ef4444;">*</span></label>
+                    <select id="movMotivo">
+                        <option value="">-- Seleccione motivo --</option>
+                        <option value="merma">Merma</option>
+                        <option value="daño">Daño</option>
+                        <option value="error de captura">Error de captura</option>
+                        <option value="regularización">Regularización</option>
+                        <option value="conteo físico">Conteo físico</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                <button class="btn" style="background:#0ea5e9;" onclick="registrarMov()">✅ Asentar Flujo Verificado</button>
+                <button class="btn" style="background:#7c4fd4;" onclick="abrirModalEditar()">✏️ Editar Producto / Tallas</button>
+            </div>
+        </div>
+
+        <!-- BITÁCORA -->
+        <div class="card">
+            <h3 style="margin-bottom:16px;">Histórico de Almacén</h3>
+            <div class="search-bar">
+                <input type="text" id="bitBusqueda" placeholder="🔍  Filtrar por SKU o nombre de prenda..." oninput="filtrarBitacora()">
+                <select id="bitFiltroTipo" onchange="filtrarBitacora()">
+                    <option value="">Todos los flujos</option>
+                    <option value="entrada">Entradas</option>
+                    <option value="salida">Salidas</option>
+                    <option value="ajuste">Ajustes</option>
+                </select>
+                <span class="result-count" id="bitCount"></span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>FECHA</th><th>SKU</th><th>PRENDA</th><th>FLUJO</th>
+                        <th>CANT.</th><th>DESCRIPCIÓN</th><th>OPERADOR</th><th>ACCIONES</th>
+                    </tr>
+                </thead>
+                <tbody id="listaMovs"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- MODAL EDITAR DESDE ALMACÉN -->
+    <div class="modal-overlay" id="modalOverlay" onclick="cerrarModalSiFuera(event)">
+        <div class="modal">
+            <button class="modal-close" onclick="cerrarModal()">✕</button>
+            <h3>✏️ Editar Producto</h3>
+            <p class="modal-sub" id="modalSubtitulo">Selecciona una prenda primero</p>
+
+            <div class="grid-2">
+                <div class="input-group"><label>PRECIO COSTO ($)</label><input type="number" id="editCosto" min="0"></div>
+                <div class="input-group"><label>PRECIO VENTA ($)</label><input type="number" id="editVenta" min="0"></div>
+            </div>
+            <div class="grid-2">
+                <div class="input-group"><label>STOCK MÍNIMO</label><input type="number" id="editMin" min="0"></div>
+                <div class="input-group">
+                    <label>ESTADO</label>
+                    <select id="editEstado">
+                        <option value="Activo">Activo</option>
+                        <option value="Inactivo">Inactivo</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn" onclick="guardarEdicion()" style="width:100%;margin-bottom:4px;">💾 Guardar Cambios Generales</button>
+
+            <!-- Stock general -->
+            <div class="modal-section">
+                <h4>📦 Stock General</h4>
+                <div style="display:flex;align-items:center;gap:24px;margin-bottom:16px;">
+                    <div>
+                        <div class="stock-label">STOCK ACTUAL</div>
+                        <div class="stock-display" id="editStockActual">—</div>
+                    </div>
+                    <div style="display:flex;gap:10px;align-items:flex-end;">
+                        <div>
+                            <div class="stock-label">AGREGAR UNIDADES</div>
+                            <input type="number" id="editStockAgregar" value="1" min="1" style="width:100px;padding:9px;border:1px solid var(--border);border-radius:8px;font-size:14px;">
+                        </div>
+                        <button class="btn" onclick="aumentarStock()" style="background:#16a34a;">+ Agregar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tallas -->
+            <div class="modal-section">
+                <h4>👗 Tallas Registradas</h4>
+                <div id="listaTallas" style="margin-bottom:14px;"></div>
+                <button class="btn btn-sm" onclick="guardarTallas()" style="background:#0ea5e9;margin-bottom:16px;">💾 Guardar Stock por Talla</button>
+
+                <div class="divider"></div>
+                <h4 style="margin-bottom:10px;">➕ Agregar Nueva Talla</h4>
+                <div class="add-talla-form">
+                    <div>
+                        <label style="font-size:12px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:4px;">TALLA</label>
+                        <select id="nuevaTalla">
+                            <option value="XS">XS</option><option value="S">S</option>
+                            <option value="M">M</option><option value="L">L</option>
+                            <option value="XL">XL</option><option value="XXL">XXL</option>
+                            <option value="Único">Único</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:12px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:4px;">STOCK</label>
+                        <input type="number" id="nuevaTallaStock" value="5" min="0" style="width:90px;">
+                    </div>
+                    <button class="btn btn-sm" onclick="agregarTalla()">Agregar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+        const _u = getUsuario();
+        if (!requireLogin()) {}
+        if (!requireRolPage(1,5,3)) {}
+
+        let todosLosProductos = [];
+        let productosFiltrados = [];
+        let todosLosMovs = [];
+        let productoActual = null;
+        let tallasActuales = [];
+
+        function showAlert(msg, isError = false) {
+            const box = document.getElementById("globalAlert");
+            box.style.display = "block";
+            box.style.background = isError ? "#fee2e2" : "#dcfce7";
+            box.style.color      = isError ? "#991b1b" : "#166534";
+            box.innerText = msg;
+            setTimeout(() => box.style.display = "none", 5000);
+        }
+
+        // ── INIT ────────────────────────────────────────────────
+        window.onload = async () => {
+            try {
+                const resP = await apiFetch("/api/productos");
+                todosLosProductos = await resP.json();
+                productosFiltrados = [...todosLosProductos];
+                poblarSelect(todosLosProductos);
+                document.getElementById("movTipo").addEventListener("change", toggleMotivoAjuste);
+                await cargarMovimientos();
+            } catch(e) { showAlert("Error cargando datos", true); }
+        };
+
+        function poblarSelect(lista) {
+            const sel = document.getElementById("movProd");
+            const valActual = sel.value;
+            sel.innerHTML = `<option value="">-- Seleccione prenda --</option>`;
+            lista.forEach(p => {
+                sel.innerHTML += `<option value="${p.id_producto}">${p.sku} — ${p.nombre_producto} [${p.talla || 'Único'}] (Stock: ${p.stock_actual})</option>`;
+            });
+            if (valActual) sel.value = valActual;
+        }
+
+        // ── FILTRAR SELECT POR BÚSQUEDA ─────────────────────────
+        function filtrarSelectProducto() {
+            const q = document.getElementById("movBusqueda").value.trim().toLowerCase();
+            const filtrados = !q ? todosLosProductos : todosLosProductos.filter(p =>
+                p.sku.toLowerCase().includes(q) || p.nombre_producto.toLowerCase().includes(q)
+            );
+            poblarSelect(filtrados);
+            // Limpiar info si el producto actual ya no está en resultados
+            const selVal = document.getElementById("movProd").value;
+            if (!selVal) ocultarInfoProducto();
+        }
+
+        // ── INFO DEL PRODUCTO AL SELECCIONAR ───────────────────
+        function onMovProdChange() {
+            const id   = document.getElementById("movProd").value;
+            const prod = todosLosProductos.find(p => p.id_producto == id);
+            if (!prod) { ocultarInfoProducto(); return; }
+            document.getElementById("prodInfoNombre").textContent = prod.nombre_producto;
+            document.getElementById("prodInfoSku").textContent    = prod.sku;
+            document.getElementById("prodInfoTalla").textContent  = prod.talla || 'Único';
+            document.getElementById("prodInfoColor").textContent  = prod.color || '—';
+            document.getElementById("prodInfoStock").textContent  = prod.stock_actual;
+            document.getElementById("prodInfoBox").style.display  = "block";
+        }
+
+        function ocultarInfoProducto() {
+            document.getElementById("prodInfoBox").style.display = "none";
+        }
+
+        function toggleMotivoAjuste() {
+            const tipo = document.getElementById("movTipo").value;
+            document.getElementById("divMotivoAjuste").style.display = tipo === "ajuste" ? "block" : "none";
+        }
+
+        // ── REGISTRAR MOVIMIENTO ────────────────────────────────
+        async function registrarMov() {
+            const prod    = document.getElementById("movProd").value;
+            const tipo    = document.getElementById("movTipo").value;
+            const cant    = parseInt(document.getElementById("movCant").value);
+            const desc    = document.getElementById("movDesc").value.trim();
+            const motivo  = document.getElementById("movMotivo")?.value || "";
+
+            if (!prod)                      { showAlert("Seleccione un producto", true); return; }
+            if (isNaN(cant) || cant <= 0)   { showAlert("La cantidad debe ser mayor a 0", true); return; }
+            if (!desc)                      { showAlert("Ingrese la justificación del movimiento", true); return; }
+            if (tipo === "ajuste" && !motivo) { showAlert("Los ajustes requieren seleccionar un motivo", true); return; }
+
+            try {
+                const res = await apiFetch("/api/movimientos", {
+                    method: "POST",
+                    body: JSON.stringify({ id_producto: prod, tipo_movimiento: tipo, cantidad: cant, descripcion: desc, motivo_ajuste: motivo })
+                });
+                if (res.ok) {
+                    showAlert("✅ Flujo registrado correctamente");
+                    document.getElementById("movDesc").value = "";
+                    // Actualizar stock en cache local
+                    const p = todosLosProductos.find(x => x.id_producto == prod);
+                    if (p) {
+                        if (tipo === "entrada") p.stock_actual += cant;
+                        if (tipo === "salida")  p.stock_actual = Math.max(0, p.stock_actual - cant);
+                        document.getElementById("prodInfoStock").textContent = p.stock_actual;
+                        poblarSelect(todosLosProductos);
+                    }
+                    await cargarMovimientos();
+                } else {
+                    const err = await res.json();
+                    showAlert(err.error || "Error al registrar movimiento", true);
+                }
+            } catch(e) { showAlert("Error de conexión", true); }
+        }
+
+        // ── CARGAR BITÁCORA ─────────────────────────────────────
+        async function cargarMovimientos() {
+            try {
+                const res  = await apiFetch("/api/movimientos");
+                todosLosMovs = await res.json();
+                filtrarBitacora();
+            } catch(e) {}
+        }
+
+        // ── FILTRAR BITÁCORA ────────────────────────────────────
+        function filtrarBitacora() {
+            const q    = document.getElementById("bitBusqueda").value.trim().toLowerCase();
+            const tipo = document.getElementById("bitFiltroTipo").value;
+
+            const filtrados = todosLosMovs.filter(m => {
+                const matchQ    = !q || m.sku?.toLowerCase().includes(q) || m.nombre_producto?.toLowerCase().includes(q);
+                const matchTipo = !tipo || m.tipo_movimiento === tipo;
+                return matchQ && matchTipo;
+            });
+
+            renderBitacora(filtrados);
+            document.getElementById("bitCount").textContent =
+                filtrados.length === todosLosMovs.length
+                    ? `${filtrados.length} registros`
+                    : `${filtrados.length} de ${todosLosMovs.length}`;
+        }
+
+        function renderBitacora(lista) {
+            const tbody = document.getElementById("listaMovs");
+            tbody.innerHTML = "";
+            if (lista.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:28px;color:#94a3b8;">Sin registros que coincidan</td></tr>`;
+                return;
+            }
+            lista.forEach(m => {
+                const chipMap = { entrada: "chip-entrada", salida: "chip-salida", ajuste: "chip-ajuste" };
+                const chipCls = chipMap[m.tipo_movimiento] || "chip-ajuste";
+                const chipTxt = m.tipo_movimiento?.toUpperCase() || "—";
+                const prod = todosLosProductos.find(p => p.id_producto === m.id_producto);
+                tbody.innerHTML += `<tr>
+                    <td style="white-space:nowrap;">${new Date(m.fecha_movimiento).toLocaleString('es-MX')}</td>
+                    <td><strong>${m.sku || '—'}</strong></td>
+                    <td>${m.nombre_producto || '—'}</td>
+                    <td><span class="${chipCls}">${chipTxt}</span></td>
+                    <td><strong>${m.cantidad}</strong></td>
+                    <td style="color:var(--text-muted);">${m.descripcion || '—'}</td>
+                    <td>${m.usuario || 'Sistema'}</td>
+                    <td>${prod ? `<button class="icon-btn act-edit" data-tip="Editar producto / tallas" onclick="abrirModalParaId(${prod.id_producto})">✏️</button>` : '—'}</td>
+                </tr>`;
+            });
+        }
+
+        // ── MODAL EDITAR ────────────────────────────────────────
+        function abrirModalEditar() {
+            const id = parseInt(document.getElementById("movProd").value);
+            if (!id) { showAlert("Selecciona una prenda primero para editarla", true); return; }
+            abrirModalParaId(id);
+        }
+
+        function abrirModalParaId(idProducto) {
+            productoActual = todosLosProductos.find(p => p.id_producto === idProducto);
+            if (!productoActual) return;
+            document.getElementById("modalSubtitulo").textContent  = `${productoActual.sku} — ${productoActual.nombre_producto}`;
+            document.getElementById("editCosto").value             = productoActual.precio_compra || productoActual.precio_costo || "";
+            document.getElementById("editVenta").value             = productoActual.precio_venta || "";
+            document.getElementById("editMin").value               = productoActual.stock_minimo ?? 3;
+            document.getElementById("editEstado").value            = productoActual.estado_producto || "Activo";
+            document.getElementById("editStockActual").textContent = productoActual.stock_actual;
+            document.getElementById("editStockAgregar").value      = 1;
+            cargarTallasModal(idProducto);
+            document.getElementById("modalOverlay").classList.add("open");
+        }
+
+        function cerrarModal() {
+            document.getElementById("modalOverlay").classList.remove("open");
+            productoActual = null; tallasActuales = [];
+        }
+
+        function cerrarModalSiFuera(e) {
+            if (e.target === document.getElementById("modalOverlay")) cerrarModal();
+        }
+
+        async function cargarTallasModal(idProducto) {
+            const container = document.getElementById("listaTallas");
+            container.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">Cargando...</p>`;
+            try {
+                const res = await apiFetch(`/api/productos/${idProducto}/tallas`);
+                tallasActuales = await res.json();
+                renderTallasModal();
+            } catch(e) { tallasActuales = []; container.innerHTML = `<p style="color:#ef4444;font-size:13px;">Error cargando tallas</p>`; }
+        }
+
+        function renderTallasModal() {
+            const container = document.getElementById("listaTallas");
+            if (tallasActuales.length === 0) {
+                container.innerHTML = `<p style="color:var(--text-muted);font-size:13px;padding:8px 0;">Sin tallas registradas. Usa el formulario de abajo para agregar.</p>`;
+                return;
+            }
+            container.innerHTML = tallasActuales.map(t => `
+                <div class="talla-row">
+                    <span class="talla-name">${t.talla}</span>
+                    <span class="talla-stock-label">Stock actual: <strong>${t.stock_talla}</strong></span>
+                    <input type="number" min="0" value="${t.stock_talla}" id="stockTalla_${t.id_talla}">
+                </div>
+            `).join("");
+        }
+
+        async function guardarEdicion() {
+            if (!productoActual) return;
+            const costo  = parseFloat(document.getElementById("editCosto").value);
+            const venta  = parseFloat(document.getElementById("editVenta").value);
+            const min    = parseInt(document.getElementById("editMin").value);
+            const estado = document.getElementById("editEstado").value;
+            if (isNaN(costo) || costo < 0) { showAlert("Precio de costo inválido", true); return; }
+            if (isNaN(venta) || venta < costo) { showAlert("El precio de venta no puede ser menor al costo", true); return; }
+            if (isNaN(min)   || min < 0)    { showAlert("Stock mínimo inválido", true); return; }
+            try {
+                const res = await apiFetch(`/api/productos/${productoActual.id_producto}`, {
+                    method: "PUT",
+                    body: JSON.stringify({ precio_compra: costo, precio_venta: venta, stock_minimo: min, estado })
+                });
+                if (res.ok) {
+                    showAlert("✅ Producto actualizado");
+                    const resP = await apiFetch("/api/productos");
+                    todosLosProductos = await resP.json();
+                    poblarSelect(todosLosProductos);
+                    const nuevo = todosLosProductos.find(p => p.id_producto === productoActual.id_producto);
+                    if (nuevo) { productoActual = nuevo; document.getElementById("editStockActual").textContent = nuevo.stock_actual; }
+                } else {
+                    const err = await res.json(); showAlert(err.error || "Error al actualizar", true);
+                }
+            } catch(e) { showAlert("Error de conexión", true); }
+        }
+
+        async function aumentarStock() {
+            if (!productoActual) return;
+            const agregar = parseInt(document.getElementById("editStockAgregar").value);
+            if (isNaN(agregar) || agregar < 1) { showAlert("Cantidad inválida", true); return; }
+            try {
+                const res = await apiFetch("/api/movimientos", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        id_producto: productoActual.id_producto,
+                        tipo_movimiento: "entrada",
+                        cantidad: agregar,
+                        descripcion: `Entrada desde Almacén — ${productoActual.sku}`
+                    })
+                });
+                if (res.ok) {
+                    showAlert(`✅ +${agregar} unidades agregadas`);
+                    const resP = await apiFetch("/api/productos");
+                    todosLosProductos = await resP.json();
+                    poblarSelect(todosLosProductos);
+                    const nuevo = todosLosProductos.find(p => p.id_producto === productoActual.id_producto);
+                    if (nuevo) { productoActual = nuevo; document.getElementById("editStockActual").textContent = nuevo.stock_actual; document.getElementById("prodInfoStock").textContent = nuevo.stock_actual; }
+                    document.getElementById("editStockAgregar").value = 1;
+                    await cargarMovimientos();
+                } else {
+                    const err = await res.json(); showAlert(err.error || "Error", true);
+                }
+            } catch(e) { showAlert("Error de conexión", true); }
+        }
+
+        async function guardarTallas() {
+            if (!productoActual || tallasActuales.length === 0) { showAlert("No hay tallas para guardar", true); return; }
+            let errores = 0;
+            for (const t of tallasActuales) {
+                const input = document.getElementById(`stockTalla_${t.id_talla}`);
+                if (!input) continue;
+                const nuevoStock = parseInt(input.value);
+                if (isNaN(nuevoStock) || nuevoStock < 0 || nuevoStock === t.stock_talla) continue;
+                try {
+                    const res = await apiFetch(`/api/productos/${productoActual.id_producto}/tallas/${t.id_talla}`, {
+                        method: "PUT", body: JSON.stringify({ stock_talla: nuevoStock })
+                    });
+                    if (res.ok) t.stock_talla = nuevoStock; else errores++;
+                } catch(e) { errores++; }
+            }
+            showAlert(errores === 0 ? "✅ Stock por talla actualizado" : `Guardado con ${errores} error(es)`, errores > 0);
+            renderTallasModal();
+        }
+
+        async function agregarTalla() {
+            if (!productoActual) return;
+            const talla = document.getElementById("nuevaTalla").value;
+            const stock = parseInt(document.getElementById("nuevaTallaStock").value);
+            if (!talla) { showAlert("Seleccione una talla", true); return; }
+            if (isNaN(stock) || stock < 0) { showAlert("Stock inválido", true); return; }
+            if (tallasActuales.find(t => t.talla === talla)) { showAlert(`Talla ${talla} ya registrada`, true); return; }
+            try {
+                const res = await apiFetch(`/api/productos/${productoActual.id_producto}/tallas`, {
+                    method: "POST", body: JSON.stringify({ talla, stock_talla: stock })
+                });
+                if (res.ok) {
+                    showAlert(`✅ Talla ${talla} agregada`);
+                    await cargarTallasModal(productoActual.id_producto);
+                } else {
+                    const err = await res.json(); showAlert(err.error || "Error al agregar talla", true);
+                }
+            } catch(e) { showAlert("Error de conexión", true); }
+        }
+    </script>
+
+    <button id="menuOpen" onclick="openNav()" aria-label="Abrir menú"><span></span></button>
+    <div id="sidebarOverlay" onclick="closeNav()"></div>
+    <script>
+    (function(){
+        var KEY = 'nav_hidden';
+        var body = document.body;
+        function isMobile(){ return window.matchMedia('(max-width: 900px)').matches; }
+
+        window.toggleNav = function(){
+            if (isMobile()) { body.classList.toggle('nav-open'); return; }
+            var hidden = !body.classList.contains('nav-hidden');
+            body.classList.toggle('nav-hidden', hidden);
+            try { localStorage.setItem(KEY, hidden ? '1':'0'); } catch(e){}
+        };
+        window.openNav = function(){
+            if (isMobile()) { body.classList.add('nav-open'); }
+            else { body.classList.remove('nav-hidden'); try{localStorage.setItem(KEY,'0');}catch(e){} }
+        };
+        window.closeNav = function(){
+            if (isMobile()) { body.classList.remove('nav-open'); }
+            else { body.classList.add('nav-hidden'); try{localStorage.setItem(KEY,'1');}catch(e){} }
+        };
+
+        // Restaurar estado en desktop
+        if (!isMobile()) {
+            try { if (localStorage.getItem(KEY)==='1') body.classList.add('nav-hidden'); } catch(e){}
+        }
+        // Al cambiar de tamaño, limpiar clases que no apliquen
+        window.addEventListener('resize', function(){
+            if (isMobile()) body.classList.remove('nav-hidden');
+            else body.classList.remove('nav-open');
+        });
+    })();
+    </script>
+</body>
+</html>

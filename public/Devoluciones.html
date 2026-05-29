@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valery's American Boutique — Autorización de Devoluciones</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #1e1b4b; --accent: #7c4fd4; --accent-light: #f3eeff; --bg: #f8fafc; --white: #ffffff; --text-main: #0f172a; --text-muted: #64748b; --border: #e2e8f0; --sidebar-w: 240px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Plus Jakarta Sans", sans-serif; }
+        body { background: var(--bg); color: var(--text-main); display: flex; min-height: 100vh; }
+        .sidebar { width: var(--sidebar-w); background: var(--white); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 50; }
+        .brand { padding: 25px 20px; font-size: 18px; font-weight: 700; color: var(--primary); border-bottom: 1px solid var(--border); }
+        .menu { padding: 20px 10px; display: flex; flex-direction: column; gap: 5px; flex-grow: 1; overflow-y: auto; }
+        .menu-item { padding: 12px 16px; text-decoration: none; color: var(--text-muted); border-radius: 8px; font-size: 14px; font-weight: 500; transition: 0.2s; }
+        .menu-item:hover, .menu-item.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+        .logout { margin-top: auto; color: #ef4444; border-top: 1px solid var(--border); padding: 15px; text-align: center; text-decoration: none; font-size: 14px; font-weight: 600; }
+        .main-content { margin-left: var(--sidebar-w); flex-grow: 1; padding: 40px; max-width: 1300px; }
+        h1 { font-size: 28px; color: var(--primary); margin-bottom: 5px; }
+        .subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 30px; }
+        .card { background: var(--white); padding: 25px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; padding: 11px; border-bottom: 2px solid var(--border); color: var(--text-muted); font-size: 12px; font-weight: 700; text-transform: uppercase; }
+        td { padding: 12px 11px; border-bottom: 1px solid var(--border); font-size: 13px; }
+        .btn { background: var(--accent); color: var(--white); padding: 10px 20px; border-radius: 8px; border: none; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s; }
+        .btn:hover { opacity: 0.9; }
+        .btn-orange { background: #ea580c; }
+        .input-group { margin-bottom: 14px; }
+        .input-group label { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; letter-spacing: 0.03em; }
+        .input-group input, .input-group select, .input-group textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); outline: none; font-size: 14px; font-family: inherit; }
+        .input-group input:focus, .input-group select:focus { border-color: var(--accent); }
+        .input-group input:disabled, .input-group select:disabled { background: #f1f5f9; color: var(--text-muted); cursor: not-allowed; }
+        .alert { padding: 14px 16px; border-radius: 8px; margin-bottom: 20px; display: none; font-size: 14px; font-weight: 600; }
+        .politicas-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+        .politica-card { border-radius: 10px; padding: 16px; }
+        .politica-card.green { background: #f0fdf4; border: 1px solid #bbf7d0; }
+        .politica-card.red { background: #fff1f2; border: 1px solid #fecdd3; }
+        .politica-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+        .politica-card.green h4 { color: #166534; }
+        .politica-card.red h4 { color: #9f1239; }
+        .politica-card ul { list-style: none; padding: 0; }
+        .politica-card ul li { font-size: 12px; padding: 3px 0; }
+        .politica-card.green ul li::before { content: "✅ "; }
+        .politica-card.red ul li::before { content: "❌ "; }
+        .prenda-info { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; display: none; }
+        .prenda-info.visible { display: block; }
+        .prenda-info .row { display: flex; gap: 24px; flex-wrap: wrap; }
+        .prenda-info .field { display: flex; flex-direction: column; }
+        .prenda-info .field label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 3px; }
+        .prenda-info .field span { font-size: 14px; font-weight: 600; color: var(--primary); }
+        /* Ticket preview */
+        .ticket-preview { background: var(--accent-light); border: 1.5px solid #d8b4fe; border-radius: 10px; padding: 12px 16px; margin-top: 8px; font-size: 13px; line-height: 1.9; display: none; }
+        .ticket-preview.visible { display: block; }
+        /* Días */
+        .dias-indicator { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; margin-top: 6px; }
+        .dias-ok { background: #dcfce7; color: #166534; }
+        .dias-warn { background: #fef3c7; color: #92400e; }
+        .dias-bad { background: #fee2e2; color: #991b1b; }
+        .badge { padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+        .badge-green { background: #dcfce7; color: #166534; }
+        .badge-red { background: #fee2e2; color: #991b1b; }
+        .badge-blue { background: #dbeafe; color: #1e40af; }
+        .tag-talla { background: #eff6ff; color: #1d4ed8; padding: 2px 7px; border-radius: 8px; font-size: 11px; font-weight: 700; }
+        /* Spinner */
+        .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.5); border-top-color: #fff; border-radius: 50%; animation: spin .6s linear infinite; vertical-align: middle; margin-right: 6px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ════ SIDEBAR RESPONSIVE + TOGGLE ════ */
+        .sidebar { transition: transform .28s cubic-bezier(.4,0,.2,1); }
+        .sidebar-header { display: flex; align-items: center; justify-content: space-between; }
+        .sidebar-header .brand { border-bottom: none; flex: 1; }
+        #menuToggle {
+            background: none; border: none; cursor: pointer;
+            width: 38px; height: 38px; margin-right: 12px;
+            border-radius: 8px; display: flex; align-items: center;
+            justify-content: center; flex-shrink: 0; transition: background .15s;
+            padding: 0;
+        }
+        #menuToggle:hover { background: var(--accent-light); }
+        #menuToggle span {
+            display: block; width: 18px; height: 2px; border-radius: 2px;
+            background: var(--primary); position: relative; transition: .25s;
+        }
+        #menuToggle span::before, #menuToggle span::after {
+            content: ''; position: absolute; left: 0; width: 18px; height: 2px;
+            border-radius: 2px; background: var(--primary); transition: .25s;
+        }
+        #menuToggle span::before { top: -6px; }
+        #menuToggle span::after  { top: 6px; }
+
+        /* Floating opener (visible only when sidebar hidden) */
+        #menuOpen {
+            position: fixed; top: 16px; left: 16px; z-index: 60;
+            width: 44px; height: 44px; border-radius: 10px;
+            background: var(--accent); color: #fff; border: none; cursor: pointer;
+            display: none; align-items: center; justify-content: center;
+            box-shadow: 0 4px 14px rgba(124,79,212,.4); transition: transform .15s, background .15s;
+        }
+        #menuOpen:hover { background: var(--primary); transform: scale(1.05); }
+        #menuOpen span, #menuOpen span::before, #menuOpen span::after {
+            content: ''; display: block; position: absolute; width: 20px; height: 2px;
+            border-radius: 2px; background: #fff;
+        }
+        #menuOpen span::before { content:''; top: -6px; }
+        #menuOpen span::after  { content:''; top: 6px; }
+        #menuOpen span { position: relative; }
+
+        /* Overlay para móvil */
+        #sidebarOverlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(15,23,42,.45); z-index: 40;
+        }
+
+        /* DESKTOP: sidebar oculto desliza fuera, contenido se expande */
+        body.nav-hidden .sidebar { transform: translateX(-100%); }
+        body.nav-hidden .main-content { margin-left: auto; margin-right: auto; }
+        body.nav-hidden #menuOpen { display: flex; }
+        .main-content { transition: margin-left .28s cubic-bezier(.4,0,.2,1); }
+
+        /* ════ RESPONSIVE — TABLET Y TELÉFONO ════ */
+        @media (max-width: 900px) {
+            .sidebar { transform: translateX(-100%); box-shadow: 4px 0 24px rgba(0,0,0,.12); }
+            .main-content { margin-left: 0 !important; padding: 70px 18px 30px; max-width: 100%; }
+            #menuOpen { display: flex; }
+            body.nav-open .sidebar { transform: translateX(0); }
+            body.nav-open #sidebarOverlay { display: block; }
+            body.nav-open #menuOpen { display: none; }
+
+            /* Tablas con scroll horizontal en pantallas chicas */
+            .card { padding: 16px !important; overflow-x: auto; }
+            table { min-width: 560px; }
+            h1 { font-size: 22px !important; }
+
+            /* Grids colapsan a 1-2 columnas */
+            .grid-4 { grid-template-columns: repeat(2, 1fr) !important; }
+            .grid-3 { grid-template-columns: 1fr !important; }
+            .grid-2 { grid-template-columns: 1fr !important; }
+        }
+        @media (max-width: 560px) {
+            .grid-4 { grid-template-columns: 1fr !important; }
+            .main-content { padding: 66px 12px 24px; }
+            .filters { flex-direction: column; align-items: stretch; }
+            .filters .input-group { min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <button id="menuToggle" onclick="toggleNav()" aria-label="Ocultar menú"><span></span></button>
+            <div class="brand">Valery's Boutique</div>
+        </div>
+        <nav class="menu">
+            <a href="Dashboard.html" class="menu-item">📊 Dashboard</a>
+            <a href="Historial_Ventas.html" class="menu-item">📜 Historial Ventas</a>
+            <a href="Devoluciones.html" class="menu-item active">📦 Devoluciones</a>
+            <a href="Inventario.html" class="menu-item">👕 Inventario</a>
+            <a href="Login.html" class="logout" onclick="localStorage.clear()">🚪 Cerrar Sesión</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <h1>Autorización de Devoluciones</h1>
+        <div class="subtitle">Gestión e Integración de Reglas de Negocio — Validación de fecha, talla y tipo de prenda</div>
+        <div class="alert" id="globalAlert"></div>
+
+        <!-- Políticas -->
+        <div class="politicas-grid">
+            <div class="politica-card green">
+                <h4>✅ Prendas que SÍ admiten devolución</h4>
+                <ul>
+                    <li>Chaqueta / Chamarra</li>
+                    <li>Pantalón / Jeans</li>
+                    <li>Camisa</li>
+                    <li>Blusa</li>
+                    <li>Vestido / Falda</li>
+                    <li>Sudadera / Hoodie</li>
+                </ul>
+            </div>
+            <div class="politica-card red">
+                <h4>❌ Prendas que NO admiten devolución</h4>
+                <ul>
+                    <li>Lencería</li>
+                    <li>Ropa Interior</li>
+                    <li>Calcetines</li>
+                    <li>Accesorios (cinturones, gorras, bolsas)</li>
+                </ul>
+                <p style="font-size:12px;color:#9f1239;margin-top:8px;font-weight:600;">⏱ Límite: <strong>3 días</strong> desde la fecha de compra del ticket</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Procesar Reintegro o Cambio (RD-05)</h3>
+            <p style="font-size:13px;color:var(--text-muted);margin:8px 0 20px;">
+                Seleccione el folio. El sistema cargará automáticamente las prendas de esa venta y la fecha de compra.
+            </p>
+
+            <!-- Fila 1: Folio + Fecha + Días -->
+            <div class="grid-3">
+                <div class="input-group">
+                    <label>FOLIO TICKET ORIGINAL *</label>
+                    <select id="devFolio" onchange="cargarTicket()">
+                        <option value="">-- Seleccione un folio --</option>
+                    </select>
+                    <!-- Preview del ticket seleccionado -->
+                    <div class="ticket-preview" id="ticketPreview"></div>
+                </div>
+
+                <div class="input-group">
+                    <label>FECHA EN QUE SE COMPRÓ</label>
+                    <!-- Solo lectura: se rellena automáticamente desde el ticket -->
+                    <input type="date" id="devFechaCompra" disabled>
+                    <small style="color:var(--text-muted);font-size:11px;margin-top:4px;display:block;">
+                        Se obtiene automáticamente del ticket
+                    </small>
+                </div>
+
+                <div class="input-group">
+                    <label>DÍAS TRANSCURRIDOS DESDE COMPRA</label>
+                    <div id="diasIndicator" style="margin-top:6px;font-size:13px;color:var(--text-muted);">
+                        — Seleccione un folio —
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fila 2: Prenda + Cantidad + Reintegro -->
+            <div class="grid-3">
+                <div class="input-group">
+                    <label>PRENDA AFECTADA *</label>
+                    <select id="devProd" onchange="mostrarInfoPrenda()" disabled>
+                        <option value="">-- Seleccione prenda --</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>PIEZAS A DEVOLVER *</label>
+                    <input type="number" id="devCant" value="1" min="1" disabled>
+                </div>
+                <div class="input-group">
+                    <label>REINTEGRAR A ALMACÉN</label>
+                    <select id="devReintegrar">
+                        <option value="true">Sí — Regresar a inventario (prenda en buen estado)</option>
+                        <option value="false">No — Prenda defectuosa / daño irreparable</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Info de prenda seleccionada -->
+            <div class="prenda-info" id="prendaInfo">
+                <div class="row">
+                    <div class="field">
+                        <label>Nombre</label>
+                        <span id="infoPrendaNombre">—</span>
+                    </div>
+                    <div class="field">
+                        <label>Talla</label>
+                        <span id="infoPrendaTalla">—</span>
+                    </div>
+                    <div class="field">
+                        <label>Color</label>
+                        <span id="infoPrendaColor">—</span>
+                    </div>
+                    <div class="field">
+                        <label>Tipo de prenda</label>
+                        <span id="infoPrendaTipo">—</span>
+                    </div>
+                    <div class="field">
+                        <label>Cant. vendida</label>
+                        <span id="infoPrendaCant">—</span>
+                    </div>
+                    <div class="field">
+                        <label>¿Admite devolución?</label>
+                        <span id="infoPrendaDevolucion">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Motivo y comentarios -->
+            <div class="input-group">
+                <label>MOTIVO DOCUMENTADO *</label>
+                <input type="text" id="devMotivo" placeholder="Talla incorrecta, defecto de fábrica, insatisfacción con el producto, etc.">
+            </div>
+            <div class="input-group">
+                <label>COMENTARIOS ADICIONALES</label>
+                <textarea id="devComentarios" rows="2" placeholder="Observaciones del supervisor, condición de la prenda, etc."></textarea>
+            </div>
+
+            <button class="btn btn-orange" id="btnConfirmar" onclick="guardarDev()">Confirmar Devolución</button>
+        </div>
+
+        <!-- Bitácora -->
+        <div class="card">
+            <h3>Bitácora de Devoluciones</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Folio Origen</th>
+                        <th>SKU</th>
+                        <th>Prenda Devuelta</th>
+                        <th>Talla</th>
+                        <th>Color</th>
+                        <th>Tipo</th>
+                        <th>Piezas</th>
+                        <th>Fecha Compra</th>
+                        <th>Días desde Compra</th>
+                        <th>Vuelto a Stock</th>
+                        <th>Justificación</th>
+                        <th>Fecha Devolución</th>
+                    </tr>
+                </thead>
+                <tbody id="listaDev"></tbody>
+            </table>
+        </div>
+    </main>
+
+<script src="auth.js"></script>
+<script>
+    const _u = getUsuario();
+    const usuarioID = _u?.id;
+
+    if (!requireLogin()) {}
+    if (!requireRolPage(1,2,5,6)) {}
+
+    const TIPOS_SIN_DEV = ['Lencería', 'Ropa Interior', 'Calcetines', 'Accesorio', 'Lenceria'];
+    const DIAS_MAX = 3;
+
+    // Cache del ticket actualmente seleccionado
+    let productosVentaActual = [];
+    let fechaTicketActual    = '';  // ISO YYYY-MM-DD, en memoria para no depender del input disabled
+
+    // =========================================
+    // ALERTAS
+    // =========================================
+    function showAlert(msg, isError = false) {
+        const box = document.getElementById("globalAlert");
+        box.style.display  = "block";
+        box.style.background = isError ? "#fee2e2" : "#dcfce7";
+        box.style.color    = isError ? "#991b1b" : "#166534";
+        box.innerText = msg;
+        clearTimeout(box._t);
+        box._t = setTimeout(() => { box.style.display = "none"; }, 6000);
+    }
+
+    // =========================================
+    // CARGA INICIAL — llenar select de folios
+    // =========================================
+    window.onload = async () => {
+        try {
+            // GET /api/ventas devuelve: [{folio_venta, fecha_venta, total, ...}]
+            const res = await apiFetch("/api/ventas");
+            if (!res.ok) throw new Error("No se pudieron cargar ventas");
+
+            const ventas = await res.json();
+            const select = document.getElementById("devFolio");
+            select.innerHTML = '<option value="">-- Seleccione un folio --</option>';
+
+            ventas.forEach(v => {
+                // El campo puede llamarse folio_venta o folio según el rol
+                const folio = v.folio_venta || v.folio || '';
+                if (!folio) return;
+                const opt = document.createElement('option');
+                opt.value = folio;
+                opt.textContent = `${folio}  —  $${parseFloat(v.total).toFixed(2)}  (${new Date(v.fecha_venta).toLocaleDateString('es-MX')})`;
+                select.appendChild(opt);
+            });
+
+            cargarDevoluciones();
+        } catch (err) {
+            console.error(err);
+            showAlert("Error cargando folios de venta", true);
+        }
+    };
+
+    // =========================================
+    // CARGAR TICKET — llamar /api/tickets/:folio
+    // que devuelve { venta:{folio,fecha,total,forma_pago,vendedor}, detalles:[...] }
+    // =========================================
+    async function cargarTicket() {
+        const folio = document.getElementById("devFolio").value;
+
+        // Resetear estado dependiente del ticket
+        resetDependientes();
+
+        if (!folio) return;
+
+        try {
+            // Cargar ticket y devoluciones previas en paralelo
+            const [resTicket, resDevuelto] = await Promise.all([
+                apiFetch(`/api/tickets/${folio}`),
+                apiFetch(`/api/tickets/${folio}/devuelto`)
+            ]);
+            const data = await resTicket.json();
+
+            if (!resTicket.ok) {
+                showAlert(data.error || "No se encontró el ticket", true);
+                return;
+            }
+
+            const yaDevueltoMap = resDevuelto.ok ? await resDevuelto.json() : {};
+
+            const venta    = data.venta;
+            const detalles = data.detalles;
+
+            // Verificar si TODO el ticket ya fue devuelto
+            const todosAgotados = detalles.every(d => {
+                const sinDev = TIPOS_SIN_DEV.includes(d.tipo_prenda);
+                if (sinDev) return true; // no devolvible = no cuenta
+                const yaDevuelta = yaDevueltoMap[d.id_producto] || 0;
+                return yaDevuelta >= d.cantidad;
+            });
+
+            // --- 1. AUTO-RELLENAR FECHA desde la venta ---
+            const fechaVenta = new Date(venta.fecha);
+            const yyyy = fechaVenta.getFullYear();
+            const mm   = String(fechaVenta.getMonth() + 1).padStart(2, '0');
+            const dd   = String(fechaVenta.getDate()).padStart(2, '0');
+            const fechaISO = `${yyyy}-${mm}-${dd}`;
+            fechaTicketActual = fechaISO;
+            document.getElementById("devFechaCompra").value = fechaISO;
+
+            // --- 2. CALCULAR DÍAS ---
+            calcularDias(fechaISO);
+
+            // --- 3. PREVIEW del ticket ---
+            document.getElementById("ticketPreview").innerHTML = `
+                <strong>${venta.folio}</strong> &nbsp;·&nbsp;
+                <strong>Fecha:</strong> ${fechaVenta.toLocaleDateString('es-MX', {day:'2-digit',month:'long',year:'numeric'})} &nbsp;·&nbsp;
+                <strong>Total:</strong> $${parseFloat(venta.total).toFixed(2)} &nbsp;·&nbsp;
+                <strong>Pago:</strong> ${venta.forma_pago} &nbsp;·&nbsp;
+                <strong>Cajero:</strong> ${venta.vendedor || 'Caja'}
+            `;
+            document.getElementById("ticketPreview").classList.add("visible");
+
+            // --- 4. Si todo ya fue devuelto, mostrar error y bloquear ---
+            if (todosAgotados) {
+                showAlert("⛔ No hay más productos posibles de devolver en este folio — todas las devoluciones ya fueron procesadas.", true);
+                document.getElementById("devProd").innerHTML = '<option value="">⛔ Sin productos disponibles para devolver</option>';
+                document.getElementById("devProd").disabled = true;
+                document.getElementById("devCant").disabled = true;
+                return;
+            }
+
+            // --- 5. POBLAR SELECT solo con prendas que aún tienen saldo por devolver ---
+            productosVentaActual = detalles;
+
+            const selectProd = document.getElementById("devProd");
+            selectProd.innerHTML = '<option value="">-- Seleccione prenda --</option>';
+
+            detalles.forEach(d => {
+                const sinDev     = TIPOS_SIN_DEV.includes(d.tipo_prenda);
+                const yaDevuelta = yaDevueltoMap[d.id_producto] || 0;
+                const restante   = d.cantidad - yaDevuelta;
+
+                // Omitir si no admite devolución O si ya se devolvió todo
+                if (sinDev || restante <= 0) return;
+
+                const opt = document.createElement('option');
+                opt.value = d.id_producto || '';
+                opt.dataset.nombre    = d.nombre_producto;
+                opt.dataset.sku       = d.sku;
+                opt.dataset.talla     = d.talla    || 'Única';
+                opt.dataset.color     = d.color    || '—';
+                opt.dataset.tipo      = d.tipo_prenda || '—';
+                opt.dataset.cantidad  = d.cantidad;
+                opt.dataset.restante  = restante;
+                opt.dataset.yaDevuelta = yaDevuelta;
+                opt.textContent = `${d.sku} — ${d.nombre_producto} [${d.talla || 'Única'}] · Disponible: ${restante}${yaDevuelta > 0 ? ` (ya devuelto: ${yaDevuelta})` : ''}`;
+                selectProd.appendChild(opt);
+            });
+
+            selectProd.disabled = false;
+            document.getElementById("devCant").disabled = false;
+
+        } catch (err) {
+            console.error(err);
+            showAlert("Error cargando el ticket", true);
+        }
+    }
+
+    // =========================================
+    // CALCULAR DÍAS desde una fecha ISO
+    // =========================================
+    function calcularDias(fechaISO) {
+        const divDias = document.getElementById("diasIndicator");
+        if (!fechaISO) { divDias.innerHTML = "— Seleccione un folio —"; return; }
+
+        const compra = new Date(fechaISO + 'T00:00:00');
+        const hoy    = new Date(); hoy.setHours(0,0,0,0);
+        const dias   = Math.floor((hoy - compra) / 86400000);
+
+        if (dias < 0) {
+            divDias.innerHTML = `<span class="dias-indicator dias-bad">⚠️ Fecha futura inválida</span>`;
+        } else if (dias <= DIAS_MAX) {
+            divDias.innerHTML = `<span class="dias-indicator dias-ok">✅ ${dias} días — dentro del plazo</span>`;
+        } else {
+            divDias.innerHTML = `<span class="dias-indicator dias-bad">❌ ${dias} días — fuera de plazo (máx. ${DIAS_MAX})</span>`;
+        }
+    }
+
+    // =========================================
+    // MOSTRAR INFO DE LA PRENDA SELECCIONADA
+    // =========================================
+    function mostrarInfoPrenda() {
+        const select = document.getElementById("devProd");
+        const opt    = select.options[select.selectedIndex];
+        const infoDiv = document.getElementById("prendaInfo");
+
+        if (!opt || !opt.value) { infoDiv.classList.remove("visible"); return; }
+
+        const sinDev = TIPOS_SIN_DEV.includes(opt.dataset.tipo);
+
+        document.getElementById("infoPrendaNombre").textContent = opt.dataset.nombre;
+        document.getElementById("infoPrendaTalla").innerHTML    = `<span class="tag-talla">${opt.dataset.talla}</span>`;
+        document.getElementById("infoPrendaColor").textContent  = opt.dataset.color;
+        document.getElementById("infoPrendaTipo").textContent   = opt.dataset.tipo;
+        document.getElementById("infoPrendaCant").textContent   = `${opt.dataset.cantidad} uds. vendidas${opt.dataset.yaDevuelta > 0 ? ` · ${opt.dataset.yaDevuelta} ya devuelta(s) · Disponible: ${opt.dataset.restante}` : ''}`;
+        document.getElementById("infoPrendaDevolucion").innerHTML = sinDev
+            ? `<span class="badge badge-red">❌ NO admite devolución</span>`
+            : `<span class="badge badge-green">✅ Sí admite devolución</span>`;
+
+        // Ajustar máximo de cantidad a lo que aún queda por devolver
+        const maxDev = parseInt(opt.dataset.restante || opt.dataset.cantidad);
+        document.getElementById("devCant").max   = maxDev;
+        document.getElementById("devCant").value = 1;
+
+        infoDiv.classList.add("visible");
+    }
+
+    // =========================================
+    // RESETEAR campos dependientes del ticket
+    // =========================================
+    function resetDependientes() {
+        productosVentaActual = [];
+        fechaTicketActual    = '';
+        document.getElementById("devFechaCompra").value = '';
+        document.getElementById("diasIndicator").innerHTML = '— Seleccione un folio —';
+        document.getElementById("ticketPreview").classList.remove("visible");
+        document.getElementById("devProd").innerHTML = '<option value="">-- Seleccione prenda --</option>';
+        document.getElementById("devProd").disabled  = true;
+        document.getElementById("devCant").disabled  = true;
+        document.getElementById("devCant").value     = 1;
+        document.getElementById("prendaInfo").classList.remove("visible");
+    }
+
+    // =========================================
+    // GUARDAR DEVOLUCIÓN
+    // =========================================
+    async function guardarDev() {
+        const folio   = document.getElementById("devFolio").value;
+        const select  = document.getElementById("devProd");
+        const opt     = select.options[select.selectedIndex];
+        const idProd  = opt?.value;
+        const cant    = parseInt(document.getElementById("devCant").value);
+        const rein    = document.getElementById("devReintegrar").value === "true";
+        const mot     = document.getElementById("devMotivo").value.trim();
+        const com     = document.getElementById("devComentarios").value.trim();
+
+        // Leer fecha desde la variable en memoria (más confiable que el input disabled)
+        const fechaCompra = fechaTicketActual;
+
+        // Validaciones frontend
+        if (!folio)       { showAlert("Seleccione un folio", true);                   return; }
+        if (!idProd)      { showAlert("Seleccione una prenda", true);                 return; }
+        if (!mot)         { showAlert("Ingrese el motivo de devolución", true);       return; }
+        if (!fechaCompra) { showAlert("Seleccione un folio válido para obtener la fecha", true); return; }
+
+        const cantMax = parseInt(opt.dataset.cantidad || 9999);
+        if (isNaN(cant) || cant < 1)  { showAlert("La cantidad debe ser al menos 1", true); return; }
+        if (cant > cantMax) { showAlert(`La cantidad no puede superar lo vendido (${cantMax} uds.)`, true); return; }
+
+        if (TIPOS_SIN_DEV.includes(opt.dataset.tipo)) {
+            showAlert("Esta prenda NO admite devolución según las políticas de la tienda", true);
+            return;
+        }
+
+        const payload = {
+            folio_venta:  folio,
+            id_producto:  idProd,
+            cantidad:     cant,
+            reintegrado:  rein,
+            motivo:       mot,
+            comentarios:  com,
+            fecha_compra: fechaCompra
+        };
+
+        console.log("📦 Payload devolución:", payload);
+
+        const btn = document.getElementById("btnConfirmar");
+        btn.innerHTML = '<span class="spinner"></span> Procesando...';
+        btn.disabled  = true;
+
+        try {
+            const res = await apiFetch("/api/devoluciones", {
+                method: "POST",
+                body:   JSON.stringify(payload)
+            });
+
+            const data = await res.json();
+            console.log("📩 Respuesta servidor:", res.status, data);
+
+            if (!res.ok) {
+                showAlert(data.error || "Error al guardar la devolución", true);
+                return;
+            }
+
+            showAlert(`✅ Devolución registrada. Días desde compra: ${data.dias_desde_compra}.`);
+
+            // Limpiar formulario
+            document.getElementById("devFolio").value        = '';
+            document.getElementById("devMotivo").value       = '';
+            document.getElementById("devComentarios").value  = '';
+            document.getElementById("devReintegrar").value   = 'true';
+            fechaTicketActual = '';
+            resetDependientes();
+            cargarDevoluciones();
+
+        } catch (err) {
+            console.error("❌ Error fetch devolución:", err);
+            showAlert("Error de conexión con el servidor", true);
+        } finally {
+            btn.innerHTML = 'Confirmar Devolución';
+            btn.disabled  = false;
+        }
+    }
+
+    // =========================================
+    // CARGAR BITÁCORA DE DEVOLUCIONES
+    // =========================================
+    async function cargarDevoluciones() {
+        try {
+            const res  = await apiFetch("/api/devoluciones");
+            const data = await res.json();
+            const tbody = document.getElementById("listaDev");
+
+            if (!res.ok || data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:24px;color:#94a3b8;">Sin devoluciones registradas</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.map(d => {
+                const reinBadge    = d.reintegrado
+                    ? `<span class="badge badge-green">SÍ</span>`
+                    : `<span class="badge badge-red">NO</span>`;
+                const fechaCompraStr = d.fecha_compra
+                    ? new Date(d.fecha_compra).toLocaleDateString('es-MX')
+                    : '—';
+                const fechaDevStr  = new Date(d.fecha_devolucion).toLocaleDateString('es-MX');
+
+                return `
+                    <tr>
+                        <td><strong>${d.folio_venta}</strong></td>
+                        <td><code>${d.sku}</code></td>
+                        <td>${d.nombre_producto}</td>
+                        <td><span class="tag-talla">${d.talla || '—'}</span></td>
+                        <td>${d.color || '—'}</td>
+                        <td><span class="badge badge-blue">${d.tipo_prenda || '—'}</span></td>
+                        <td>${d.cantidad}</td>
+                        <td>${fechaCompraStr}</td>
+                        <td>${d.dias_desde_compra ?? '—'} días</td>
+                        <td>${reinBadge}</td>
+                        <td>${d.motivo}</td>
+                        <td>${fechaDevStr}</td>
+                    </tr>
+                `;
+            }).join('');
+
+        } catch (err) {
+            console.error(err);
+        }
+    }
+</script>
+
+    <button id="menuOpen" onclick="openNav()" aria-label="Abrir menú"><span></span></button>
+    <div id="sidebarOverlay" onclick="closeNav()"></div>
+    <script>
+    (function(){
+        var KEY = 'nav_hidden';
+        var body = document.body;
+        function isMobile(){ return window.matchMedia('(max-width: 900px)').matches; }
+
+        window.toggleNav = function(){
+            if (isMobile()) { body.classList.toggle('nav-open'); return; }
+            var hidden = !body.classList.contains('nav-hidden');
+            body.classList.toggle('nav-hidden', hidden);
+            try { localStorage.setItem(KEY, hidden ? '1':'0'); } catch(e){}
+        };
+        window.openNav = function(){
+            if (isMobile()) { body.classList.add('nav-open'); }
+            else { body.classList.remove('nav-hidden'); try{localStorage.setItem(KEY,'0');}catch(e){} }
+        };
+        window.closeNav = function(){
+            if (isMobile()) { body.classList.remove('nav-open'); }
+            else { body.classList.add('nav-hidden'); try{localStorage.setItem(KEY,'1');}catch(e){} }
+        };
+
+        // Restaurar estado en desktop
+        if (!isMobile()) {
+            try { if (localStorage.getItem(KEY)==='1') body.classList.add('nav-hidden'); } catch(e){}
+        }
+        // Al cambiar de tamaño, limpiar clases que no apliquen
+        window.addEventListener('resize', function(){
+            if (isMobile()) body.classList.remove('nav-hidden');
+            else body.classList.remove('nav-open');
+        });
+    })();
+    </script>
+</body>
+</html>
